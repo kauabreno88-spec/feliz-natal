@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8e1536">
+<title>Festa de Natal</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Chango&display=swap" media="print" onload="this.media='all'">
+<style>
+body { background: var(--vinho); color: #fff; overflow: hidden; }
+#app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: auto; padding-bottom: env(safe-area-inset-bottom); }
+#queda { position: fixed; inset: 0 0 auto; background: var(--ouro); color: var(--tinta); text-align: center; padding: .4rem; z-index: 9; }
+/* criador */
+.palco { position: relative; flex: 0 0 36%; min-height: 0; display: flex; justify-content: center; background: radial-gradient(ellipse 60% 16% at 50% 96%, #6c0d28 98%, transparent), var(--vinho); }
+.palco svg.av { height: 100%; padding: 6px 0 4px; }
+.palco .bt { position: absolute; right: 12px; bottom: 14px; }
+.nome { display: flex; gap: .6rem; padding: .5rem .8rem; }
+.nome input { flex: 1; min-width: 0; font-size: 1.15rem; font-weight: 800; padding: .45em .8em; border: 3px solid var(--tinta); border-radius: 1em; background: #fff; color: var(--tinta); }
+.abas { display: flex; overflow-x: auto; scrollbar-width: none; gap: .3rem; padding: 0 .8rem; }
+.abas button { flex: none; padding: .45rem .85rem; color: #ffd6de; border-radius: 1rem 1rem 0 0; font-weight: 800; }
+.abas button[aria-selected=true] { background: var(--gelo); color: var(--tinta); }
+.opcoes { flex: 1; min-height: 0; overflow-y: auto; background: var(--gelo); color: var(--tinta); padding: .8rem; overscroll-behavior: contain; }
+.opcoes h3 { font-size: 1rem; margin: .9rem 0 .45rem; } .opcoes h3:first-child { margin-top: 0; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: .5rem; }
+.grade button { background: #fff; border: 3px solid #cfdaf0; border-radius: .9rem; padding: .3rem .2rem .25rem; font-size: .8rem; line-height: 1.1; display: flex; flex-direction: column; align-items: center; gap: .2rem; overflow: hidden; }
+.grade svg.av { height: 96px; width: 100%; overflow: hidden; }
+.grade button[aria-pressed=true] { border-color: var(--cereja); background: #ffe3e8; }
+.cores { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cores button { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--tinta); }
+.cores button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--gelo), 0 0 0 7px var(--cereja); }
+/* espera */
+.tela { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .9rem; padding: 1rem; overflow-y: auto; }
+.tela h1 { font-size: 1.9rem; } .tela h2 { font-size: 1.4rem; } .tela p { font-size: 1.15rem; max-width: 26em; }
+.tela .boneco { height: 40vh; } .tela .boneco svg { height: 100%; }
+.pontos { background: #6c0d28; border-radius: 1rem; padding: .3rem 1.1rem; font-size: 1.2rem; }
+.linha { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.falas button { background: #fff; color: var(--tinta); border-radius: 1rem 1rem 1rem .2rem; padding: .4rem .9rem; }
+/* jogos */
+.jogo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .7rem; padding: .8rem; user-select: none; -webkit-user-select: none; }
+.jogo h2 { text-align: center; font-size: 1.25rem; }
+.dois { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.dois button { border: 4px solid var(--tinta); border-radius: 2rem; font-family: var(--titulo); font-size: 1.5rem; color: var(--tinta); background: #b3bdd6; }
+.dois button.vez { background: var(--ouro); box-shadow: 0 0 0 5px #fff; }
+.resp { flex: 1; display: grid; gap: .7rem; grid-auto-rows: 1fr; min-height: 0; }
+.resp button { border: 4px solid var(--tinta); border-radius: 1.2rem; font-weight: 800; font-size: 1.25rem; padding: .5rem 1rem; color: #fff; display: flex; align-items: center; gap: .9rem; text-align: left; }
+.resp button b { font-family: var(--titulo); font-size: 1.6rem; }
+.resp button.sel { box-shadow: 0 0 0 6px var(--ouro); } .resp button:disabled:not(.sel) { opacity: .35; }
+.a0 { background: #c41f3a; } .a1 { background: #1d5fd0; } .a2 { background: #0f7a55; } .a3 { background: #7b3fd1; }
+.botao { flex: 1; border: 5px solid var(--tinta); border-radius: 2.5rem; font-family: var(--titulo); font-size: 2rem; color: #fff; background: #59406a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; }
+.botao i { font-style: normal; font-size: 6rem; line-height: 1; }
+.botao.go { background: #17a566; }
+.luzes4 { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.luzes4 button { border: 5px solid var(--tinta); border-radius: 2.4rem; } .luzes4 button:active { filter: brightness(1.35); box-shadow: 0 0 34px 6px #fff9; }
+canvas { flex: 1; min-height: 0; width: 100%; border: 4px solid var(--tinta); border-radius: 1.4rem; background: var(--noite); touch-action: none; }
+.votos { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: .6rem; align-content: start; }
+.votos button { background: #fff; color: var(--tinta); border: 4px solid var(--tinta); border-radius: 1.1rem; padding: .3rem; overflow: hidden; } .votos svg.av { height: 88px; margin: auto; overflow: hidden; }
+.votos button.sel { background: var(--ouro); } .votos button:disabled:not(.sel) { opacity: .45; }
+</style>
+</head>
+<body>
+<div id="queda" hidden>Reconectando com a festa…</div>
+<div id="app"><div class="tela"><h1>Entrando na festa…</h1><p>Se demorar, confira se a tela da TV está aberta.</p></div></div>
+<script src="avatar.js"></script><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script><script src="online-jogador.js"></script>
+<script>
+const app = document.getElementById('app'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const guarda = { ler: k => { try { return localStorage.getItem(k); } catch { return null; } }, por: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let id = guarda.ler('festaId');
+if (!/^[a-z0-9]{16,32}$/.test(id || '')) { id = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); guarda.por('festaId', id); }
+let av; try { av = JSON.parse(guarda.ler('festaAv')); } catch {}
+av = av ? AV.limpar(av) : AV.sortear();
+let nome = guarda.ler('festaNome') || '', aba = 0, chave = null, visao = null, editando = false, limpa = null;
+
+// envio em fila, para as mensagens chegarem na ordem
+let fila = Promise.resolve();
+const envia = m => { const b = JSON.stringify(m); fila = fila.then(() => fetch('/up?id=' + id, { method: 'POST', headers: { 'X-Festa': '1' }, body: b })).catch(() => {}); };
+const es = new EventSource('/ev?id=' + id);
+es.onopen = () => { $('#queda').hidden = true; };
+es.onerror = () => { $('#queda').hidden = false; };
+es.onmessage = e => { let v; try { v = JSON.parse(e.data); } catch { return; } visao = v; if (v.me) { nome = v.me.nome; } mostra(); };
+
+function mostra() {
+  const v = visao; if (!v) return;
+  if (v.s === 'novo' || editando) { if (chave !== 'criador') { chave = 'criador'; troca(); criador(); } return; }
+  const k = v.g ? v.g.k : v.s;
+  if (k !== chave) { chave = k; troca(); (v.g ? TIPOS[v.g.tipo] : espera)(v.g, v); }
+  const pt = $('#pt'); if (pt && v.me) pt.textContent = `${v.me.pontos} pontos · ${v.me.lugar}º lugar`;
+}
+function troca() { if (limpa) limpa(); limpa = null; }
+
+/* ---------- criador ---------- */
+const ABAS = [
+  ['Personagem', [['sp', 'Quem você vai ser?', '']]],
+  ['Corpo', [['cor'], ['fisico', 'Físico', ''], ['altura', 'Altura', '']]],
+  ['Cabelo', [['cCabelo', 'Cor do cabelo e da barba'], ['cabelo', 'Cabelo', 'cabeca'], ['barba', 'Barba', 'cabeca']]],
+  ['Rosto', [['rosto', 'Formato do rosto', 'cabeca'], ['olhos', 'Olhos', 'cabeca'], ['sobr', 'Sobrancelha', 'cabeca'], ['nariz', 'Nariz', 'cabeca'], ['boca', 'Boca', 'cabeca'], ['detalhe', 'Detalhe', 'cabeca']]],
+  ['Roupas', [['cTop', 'Cor de cima'], ['top', 'Parte de cima', 'tronco'], ['cBaixo', 'Cor de baixo'], ['baixo', 'Parte de baixo', 'pernas'], ['cPe', 'Cor do calçado'], ['pe', 'Nos pés', 'pes']]],
+  ['Acessórios', [['cChapeu', 'Cor do chapéu'], ['chapeu', 'Na cabeça', 'cabeca'], ['oculos', 'Óculos', 'cabeca'], ['cExtra', 'Cor do enfeite'], ['extra', 'Enfeite', ''], ['mao', 'Na mão', '']]]
+];
+function criador() {
+  app.innerHTML = `<div class="palco parado"><div id="prev" style="height:100%"></div><button class="bt ouro" id="sorte">Sortear</button></div>
+    <div class="nome"><input id="nome" maxlength="14" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" value="${esc(nome)}"><button class="bt verde" id="ok">${visao.s === 'novo' ? 'Entrar' : 'Salvar'}</button></div>
+    <div class="abas" role="tablist">${ABAS.map((a, i) => `<button role="tab" data-aba="${i}">${a[0]}</button>`).join('')}</div><div class="opcoes" id="ops"></div>`;
+  $('#sorte').onclick = () => { av = AV.sortear(); pinta(); };
+  $('#nome').oninput = e => { nome = e.target.value; };
+  $('#ok').onclick = () => {
+    nome = $('#nome').value.trim();
+    if (!nome) { $('#nome').focus(); $('#nome').placeholder = 'Escreva seu nome aqui'; return; }
+    guarda.por('festaNome', nome); guarda.por('festaAv', JSON.stringify(av)); editando = false; chave = null;
+    envia({ t: 'entrar', nome, av }); if (visao.s !== 'novo') mostra(); else $('#ok').textContent = 'Entrando…';
+  };
+  $$('[data-aba]').forEach(b => b.onclick = () => { aba = +b.dataset.aba; opcoes(true); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
+  $('#ops').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const { c, v } = b.dataset;
+    if (c === 'sp') av = AV.vestir(av, v); else av = AV.limpar({ ...av, [c]: c in AV.CAMPO_COR ? +v : v });
+    pinta();
+  };
+  pinta(true);
+}
+function pinta(topo) { $('#prev').innerHTML = AV.svg(av); guarda.por('festaAv', JSON.stringify(av)); opcoes(topo); }
+function opcoes(topo) {
+  $$('[data-aba]').forEach((b, i) => b.setAttribute('aria-selected', i === aba));
+  let h = '';
+  for (let [c, t, corte] of ABAS[aba][1]) {
+    if (c === 'cor') { // tom de pele ou cor do pelo
+      if (av.sp === 'pessoa' || av.sp === 'noel') { c = 'cPele'; t = 'Tom de pele'; } else if (AV.BICHO[av.sp] === null) { c = 'cPelo'; t = 'Cor do corpo'; } else continue;
+    }
+    if (c in AV.CAMPO_COR) h += `<h3>${t}</h3><div class="cores">${AV.CORES[AV.CAMPO_COR[c]].map((x, i) => `<button data-c="${c}" data-v="${i}" style="background:${x}" aria-label="Cor ${i + 1}" aria-pressed="${av[c] === i}"></button>`).join('')}</div>`;
+    else h += `<h3>${t}</h3><div class="grade">${AV.L[c].map(o => { const m = c === 'sp' ? (av.sp === o[0] ? av : AV.vestir(av, o[0])) : { ...av, [c]: o[0], ...(c === 'cabelo' ? { chapeu: 'nenhum' } : {}) }; return `<button data-c="${c}" data-v="${o[0]}" aria-pressed="${av[c] === o[0]}">${AV.svg(m, { corte })}${o[1]}</button>`; }).join('')}</div>`;
+  }
+  const el = $('#ops'), y = el.scrollTop; el.innerHTML = h; el.scrollTop = topo ? 0 : y;
+}
+
+/* ---------- espera ---------- */
+const FALAS = ['Feliz Natal!', 'Cadê a ceia?', 'Vou ganhar!', 'Roubou!', 'É pavê?', 'Kkkkkk'];
+function espera(_, v) {
+  app.innerHTML = `<div class="tela"><h1>${v.s === 'jogando' ? 'Tem um jogo rolando' : 'Você está na festa, ' + esc(nome) + '!'}</h1><div class="boneco parado" id="eu">${AV.svg(av)}</div>
+    <div class="pontos" id="pt"></div><p>${v.s === 'jogando' ? 'Você entra no próximo!' : 'Olhe para a TV e mexa seu personagem:'}</p>
+    <div class="linha"><button class="bt ouro" data-e="pula">Pular</button><button class="bt ouro" data-e="danca">Dançar</button><button class="bt ouro" data-e="gira">Girar</button></div>
+    <div class="linha falas">${FALAS.map((f, i) => `<button data-f="${i}">${f}</button>`).join('')}</div>
+    <button class="bt claro" id="muda">Mudar personagem</button></div>`;
+  $$('[data-e]').forEach(b => b.onclick = () => { envia({ t: 'gesto', e: b.dataset.e }); const u = $('#eu'); u.className = 'boneco'; void u.offsetWidth; u.className = 'boneco ' + b.dataset.e; });
+  $$('[data-f]').forEach(b => b.onclick = () => envia({ t: 'fala', f: +b.dataset.f }));
+  $('#muda').onclick = () => { editando = true; mostra(); };
+}
+
+/* ---------- jogos ---------- */
+const joga = m => envia({ t: 'jogo', ...m });
+const vibra = n => { try { navigator.vibrate && navigator.vibrate(n); } catch {} };
+const TIPOS = {
+  aviso(g) { app.innerHTML = `<div class="tela">${g.eu ? `<div class="boneco">${AV.svg(av, { pose: g.festa ? 'festa' : '' })}</div>` : ''}<h1>${esc(g.titulo)}</h1><p>${esc(g.texto || '')}</p></div>`; if (g.vibra) vibra([80, 60, 160]); },
+  corrida() {
+    app.innerHTML = `<div class="jogo"><h2>Alterne os dois botões o mais rápido que puder!</h2><div class="dois"><button data-l="0" class="vez">Pé esquerdo</button><button data-l="1">Pé direito</button></div></div>`;
+    let n = 0, vez = 0, ult = 0; const bs = $$('[data-l]');
+    bs.forEach(b => b.onpointerdown = e => { e.preventDefault(); if (+b.dataset.l !== vez) return; n++; vez = 1 - vez; bs.forEach((x, i) => x.classList.toggle('vez', i === vez)); });
+    const t = setInterval(() => { if (n !== ult) { ult = n; joga({ n }); } }, 120); limpa = () => clearInterval(t);
+  },
+  quiz(g) {
+    app.innerHTML = `<div class="jogo"><h2>${esc(g.q)}</h2><div class="resp">${g.ops.map((o, i) => `<button class="a${i}" data-i="${i}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}</div></div>`;
+    $$('[data-i]').forEach(b => b.onclick = () => { joga({ r: g.r, a: +b.dataset.i }); vibra(30); $$('[data-i]').forEach(x => x.disabled = true); b.classList.add('sel'); });
+  },
+  reflexo(g) {
+    const t0 = performance.now(), E = { espera: ['🎁', 'Espere…', ''], falso: ['🪨', 'Carvão! Não toque!', ''], go: ['🎁', 'PEGUE!', 'go'] }[g.st];
+    app.innerHTML = `<div class="jogo"><button class="botao ${E[2]}"><i>${E[0]}</i>${E[1]}</button></div>`;
+    $('.botao').onpointerdown = e => { e.preventDefault(); const b = e.currentTarget; if (b.dataset.f) return; b.dataset.f = 1;
+      if (g.st === 'go') { const ms = Math.round(performance.now() - t0); joga({ r: g.r, ms }); b.innerHTML = `<i>🎉</i>${ms} ms`; vibra(40); }
+      else { joga({ r: g.r, cedo: 1 }); b.className = 'botao'; b.innerHTML = '<i>🙈</i>Queimou a largada!'; vibra(200); } };
+  },
+  memoria(g) {
+    const C = ['#e0213d', '#ffc93c', '#1fae6d', '#2f7df0'], seq = [];
+    app.innerHTML = `<div class="jogo"><h2 id="q">Repita a sequência (0 de ${g.n})</h2><div class="luzes4">${C.map((c, i) => `<button data-i="${i}" style="background:${c}" aria-label="Luz ${i + 1}"></button>`).join('')}</div></div>`;
+    $$('[data-i]').forEach(b => b.onpointerdown = e => { e.preventDefault(); if (seq.length >= g.n) return; seq.push(+b.dataset.i); vibra(25); $('#q').textContent = `Repita a sequência (${seq.length} de ${g.n})`; if (seq.length === g.n) { joga({ r: g.r, seq }); $('#q').textContent = 'Enviado! Olhe para a TV.'; } });
+  },
+  chuva(g) {
+    app.innerHTML = `<div class="jogo"><h2 id="q">0 pontos</h2><canvas></canvas></div>`;
+    const cv = $('canvas'), x = cv.getContext('2d'), d = Math.min(2, devicePixelRatio || 1); let W, H, sx, itens = [], pts = 0, t0 = performance.now(), ant = t0, prox = 0, ult = 0, vivo = true, pisca = 0;
+    const mede = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; sx ??= W / 2; }; mede(); addEventListener('resize', mede);
+    const mexe = e => { sx = Math.max(24, Math.min(W - 24, e.clientX - cv.getBoundingClientRect().left)); }; cv.onpointerdown = cv.onpointermove = mexe;
+    const passo = t => { if (!vivo) return; const dt = Math.min(.05, (t - ant) / 1000), s = (t - t0) / 1000; ant = t;
+      if (s > prox && s < g.dur - 1) { prox = s + Math.max(.24, .62 - s * .011); const q = Math.random(); itens.push({ x: 24 + Math.random() * (W - 48), y: -20, v: H * (.38 + s * .012 + Math.random() * .15), k: q < .3 ? 2 : q < .4 ? 1 : 0 }); }
+      x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); if (pisca > 0) { pisca -= dt; x.fillStyle = '#d6213d66'; x.fillRect(0, 0, W, H); }
+      x.textAlign = 'center'; x.textBaseline = 'middle'; const cy = H - 40;
+      itens = itens.filter(o => { o.y += o.v * dt; if (Math.abs(o.y - cy) < 26 && Math.abs(o.x - sx) < 42) { pts = Math.max(0, pts + [1, 3, -2][o.k]); if (o.k === 2) { pisca = .2; vibra(120); } $('#q').textContent = pts + ' pontos'; return false; } x.font = '34px sans-serif'; x.fillText(['🎁', '⭐', '🪨'][o.k], o.x, o.y); return o.y < H + 30; });
+      x.font = '58px sans-serif'; x.fillText('🧺', sx, cy); if (t - ult > 500 || s > g.dur) { ult = t; joga({ pts }); }
+      if (s < g.dur) requestAnimationFrame(passo); else $('#q').textContent = `Fim! ${pts} pontos`; };
+    requestAnimationFrame(passo); limpa = () => { vivo = false; removeEventListener('resize', mede); };
+  },
+  voto(g) {
+    app.innerHTML = `<div class="jogo"><h2>${esc(g.q)}</h2><div class="votos">${g.ops.map((o, i) => `<button data-i="${i}">${AV.svg(o.av, { corte: 'cabeca' })}${esc(o.nome)}</button>`).join('')}</div></div>`;
+    $$('[data-i]').forEach(b => b.onclick = () => { joga({ r: g.r, a: +b.dataset.i }); $$('[data-i]').forEach(x => x.disabled = true); b.classList.add('sel'); });
+  }
+};
+</script>
+</body>
+</html>
