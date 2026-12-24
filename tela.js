@@ -1,4 +1,4 @@
-// A TV guarda o estado da festa e manda para cada celular o que ele deve mostrar.
+// A tela da festa (no computador) guarda o estado e manda para cada celular o que ele deve mostrar.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const palco = $('#palco');
 let S = { j: {}, cen: 'vila', passo: 10, placar: true }, on = new Set(), url = location.origin + '/', tela = 'sala', jogo = null;
@@ -132,12 +132,12 @@ $('#mus').onclick = () => {
 const PREMIO = [100, 70, 50, 40, 30];
 function comeca(k, P = vivos(), turno = null) { // turno: só na versão de um arquivo
   const J = JOGOS[k]; if (P.length < (J.min || 1)) return avisa('Falta gente conectada para esse jogo.');
-  const ts = new Set(); let v = () => ({ tipo: 'aviso', k: 'intro' + k, titulo: J.nome, texto: J.desc });
+  const ts = new Set(); let v = () => ({ tipo: 'aviso', k: 'intro' + k, titulo: J.nome, texto: J.como });
   tela = 'jogo'; $$('[data-ir]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ir === 'menu'));
   const G = jogo = {
     P, turno, fase: 'intro', recebe: null, visao: i => v(i), para: () => { ts.forEach(t => { clearTimeout(t); clearInterval(t); }); ts.clear(); },
     depois: (s, f) => { const t = setTimeout(() => { ts.delete(t); f(); }, s * 1000); ts.add(t); return t; }, cada: (s, f) => { const t = setInterval(f, s * 1000); ts.add(t); return t; }, cancela: t => { clearTimeout(t); clearInterval(t); ts.delete(t); },
-    mostra: f => { v = f; manda(P); }, aviso: (k2, titulo, texto, x = {}) => G.mostra(() => ({ tipo: 'aviso', k: k2, titulo, texto, ...x })),
+    mostra: f => { v = f; manda(P); }, atualiza: () => manda(P), aviso: (k2, titulo, texto, x = {}) => G.mostra(() => ({ tipo: 'aviso', k: k2, titulo, texto, ...x })),
     html: h => { palco.innerHTML = `<div class="quadro">${h}</div>`; }, meio: h => { palco.innerHTML = `<div class="quadro meio">${h}</div>`; },
     barra: s => `<div class="barra"><i style="animation-duration:${s}s"></i></div>`, cara: (i, x = '', c = '') => `<div class="cara ${c}" data-c="${i}">${AV.svg(S.j[i]?.av, { corte: 'cabeca' })}${esc(S.j[i]?.nome || '')}<small>${x}</small></div>`,
     nome: i => S.j[i]?.nome || '', av: i => S.j[i]?.av, som,
@@ -147,15 +147,15 @@ function comeca(k, P = vivos(), turno = null) { // turno: só na versão de um a
       O.forEach(i => { L[i] = O.findIndex(k3 => val(k3) === val(i)); g[i] = val(i) <= 0 ? 10 : PREMIO[L[i]] ?? 20; pontua(i, g[i]); });
       G.html(`<h2>${J.nome}: resultado</h2><div class="rank">${O.map(i => `<div><b>${L[i] + 1}º</b>${AV.svg(S.j[i].av, { corte: 'cabeca' })}<span>${esc(S.j[i].nome)}</span><small>${txt(i)}</small><em>+${g[i]}</em></div>`).join('')}</div><div class="linha"><button class="bt ouro" id="fp">Ver o pódio</button><button class="bt verde" id="fd">Jogar de novo</button><button class="bt claro" id="fm">Outro jogo</button></div>`);
       $('#fp').onclick = () => ir('podio'); $('#fd').onclick = () => { G.para(); comeca(k); }; $('#fm').onclick = () => ir('menu');
-      G.mostra(i => ({ tipo: 'aviso', k: 'fim' + k + (S.j[i]?.pontos), eu: 1, festa: L[i] < 3, titulo: `${(L[i] ?? 0) + 1}º lugar!`, texto: `Você ganhou ${g[i] ?? 0} pontos.` }));
+      G.mostra(i => ({ tipo: 'aviso', k: 'fim' + k + (S.j[i]?.pontos), eu: 1, festa: L[i] < 3, titulo: `${(L[i] ?? 0) + 1}º lugar!`, texto: `Você ganhou ${g[i] ?? 0} pontos.`, rank: O.slice(0, 5).map(x => `${L[x] + 1}º ${G.nome(x)}: +${g[x]}`) }));
       confete(); som('vitoria'); lista();
     }
   };
   G.meio(`<div style="font-size:6rem;line-height:1">${J.ico}</div><h2>${turno ? esc(turno.titulo) : J.nome}</h2><p>${J.como}</p><div class="caras">${P.map(i => G.cara(i)).join('')}</div><button class="bt verde" id="vai">Começar</button>`);
   $('#vai').onclick = () => {
     G.fase = 'jogando'; $('#placar').hidden = !J.semContagem || !S.placar; if (J.semContagem) return J.joga(G);
-    let n = 3; G.aviso('conta' + k, 'Prepare-se!', 'Vai começar…', { vibra: 1 });
-    const c = () => { if (!n) return J.joga(G); G.meio(`<div class="gig">${n}</div>`); som('tique'); n--; G.depois(1, c); }; c();
+    let n = 3;
+    const c = () => { if (!n) return J.joga(G); G.meio(`<div class="gig">${n}</div>`); G.aviso('conta' + k + n, String(n), 'Prepare-se!', { conta: 1, vibra: n === 3 }); som('tique'); n--; G.depois(1, c); }; c();
   };
   manda();
 }

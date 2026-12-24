@@ -1,4 +1,4 @@
-// Versão online: a TV recebe os celulares por conexão direta (WebRTC, via PeerJS), sem servidor próprio.
+// Versão online: a tela da festa recebe os celulares por conexão direta (WebRTC, via PeerJS), sem servidor próprio.
 const REDE = { conns: new Map(), peer: null };
 REDE.sala = (() => {
   let s = null; try { s = localStorage.getItem('festaSala'); } catch {}

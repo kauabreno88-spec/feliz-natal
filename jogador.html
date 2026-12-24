@@ -50,6 +50,11 @@ body { background: var(--vinho); color: #fff; overflow: hidden; }
 .botao { flex: 1; border: 5px solid var(--tinta); border-radius: 2.5rem; font-family: var(--titulo); font-size: 2rem; color: #fff; background: #59406a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; }
 .botao i { font-style: normal; font-size: 6rem; line-height: 1; }
 .botao.go { background: #17a566; }
+.luzes4 i { border: 5px solid var(--tinta); border-radius: 2.4rem; filter: brightness(.38); } .luzes4 i.on { filter: none; box-shadow: 0 0 34px 6px #fff9; }
+.jogo > p { text-align: center; }
+.barra { flex: none; height: 14px; background: #6c0d28; border-radius: 1rem; overflow: hidden; } .barra i { display: block; height: 100%; background: var(--ouro); transform-origin: left; } .barra.tempo i { animation: barra linear forwards; } @keyframes barra { to { transform: scaleX(0); } }
+.conta h1 { font-size: 9rem; color: var(--ouro); }
+.rank { list-style: none; padding: 0; font-size: 1.15rem; }
 .luzes4 { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 .luzes4 button { border: 5px solid var(--tinta); border-radius: 2.4rem; } .luzes4 button:active { filter: brightness(1.35); box-shadow: 0 0 34px 6px #fff9; }
 canvas { flex: 1; min-height: 0; width: 100%; border: 4px solid var(--tinta); border-radius: 1.4rem; background: var(--noite); touch-action: none; }
@@ -60,7 +65,7 @@ canvas { flex: 1; min-height: 0; width: 100%; border: 4px solid var(--tinta); bo
 </head>
 <body>
 <div id="queda" hidden>Reconectando com a festa…</div>
-<div id="app"><div class="tela"><h1>Entrando na festa…</h1><p>Se demorar, confira se a tela da TV está aberta.</p></div></div>
+<div id="app"><div class="tela"><h1>Entrando na festa…</h1><p>Se demorar, confira se a página da festa está aberta no computador.</p></div></div>
 <script src="avatar.js"></script><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script><script src="online-jogador.js"></script>
 <script>
 const app = document.getElementById('app'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -85,6 +90,7 @@ function mostra() {
   const k = v.g ? v.g.k : v.s;
   if (k !== chave) { chave = k; troca(); (v.g ? TIPOS[v.g.tipo] : espera)(v.g, v); }
   const pt = $('#pt'); if (pt && v.me) pt.textContent = `${v.me.pontos} pontos · ${v.me.lugar}º lugar`;
+  const pos = $('#pos'); if (pos && v.g) pos.textContent = v.g.pos;
 }
 function troca() { if (limpa) limpa(); limpa = null; }
 
@@ -136,7 +142,7 @@ function opcoes(topo) {
 const FALAS = ['Feliz Natal!', 'Cadê a ceia?', 'Vou ganhar!', 'Roubou!', 'É pavê?', 'Kkkkkk'];
 function espera(_, v) {
   app.innerHTML = `<div class="tela"><h1>${v.s === 'jogando' ? 'Tem um jogo rolando' : 'Você está na festa, ' + esc(nome) + '!'}</h1><div class="boneco parado" id="eu">${AV.svg(av)}</div>
-    <div class="pontos" id="pt"></div><p>${v.s === 'jogando' ? 'Você entra no próximo!' : 'Olhe para a TV e mexa seu personagem:'}</p>
+    <div class="pontos" id="pt"></div><p>${v.s === 'jogando' ? 'Você entra no próximo!' : 'Espere o jogo começar aqui. Enquanto isso, mexa seu personagem:'}</p>
     <div class="linha"><button class="bt ouro" data-e="pula">Pular</button><button class="bt ouro" data-e="danca">Dançar</button><button class="bt ouro" data-e="gira">Girar</button></div>
     <div class="linha falas">${FALAS.map((f, i) => `<button data-f="${i}">${f}</button>`).join('')}</div>
     <button class="bt claro" id="muda">Mudar personagem</button></div>`;
@@ -148,16 +154,18 @@ function espera(_, v) {
 /* ---------- jogos ---------- */
 const joga = m => envia({ t: 'jogo', ...m });
 const vibra = n => { try { navigator.vibrate && navigator.vibrate(n); } catch {} };
+const tempo = s => `<div class="barra tempo"><i style="animation-duration:${+s}s"></i></div>`;
+const LUZES = ['#e0213d', '#ffc93c', '#1fae6d', '#2f7df0'];
 const TIPOS = {
-  aviso(g) { app.innerHTML = `<div class="tela">${g.eu ? `<div class="boneco">${AV.svg(av, { pose: g.festa ? 'festa' : '' })}</div>` : ''}<h1>${esc(g.titulo)}</h1><p>${esc(g.texto || '')}</p></div>`; if (g.vibra) vibra([80, 60, 160]); },
-  corrida() {
-    app.innerHTML = `<div class="jogo"><h2>Alterne os dois botões o mais rápido que puder!</h2><div class="dois"><button data-l="0" class="vez">Pé esquerdo</button><button data-l="1">Pé direito</button></div></div>`;
+  aviso(g) { app.innerHTML = `<div class="tela ${g.conta ? 'conta' : ''}">${g.eu || g.av ? `<div class="boneco">${AV.svg(g.av || av, { pose: g.festa ? 'festa' : '' })}</div>` : ''}<h1>${esc(g.titulo)}</h1><p>${esc(g.texto || '')}</p>${g.rank ? `<ul class="rank">${g.rank.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`; if (g.vibra) vibra([80, 60, 160]); },
+  corrida(g) {
+    app.innerHTML = `<div class="jogo"><h2>Alterne os dois botões o mais rápido que puder!</h2><p id="pos"></p><div class="barra"><i id="anda" style="width:0"></i></div><div class="dois"><button data-l="0" class="vez">Pé esquerdo</button><button data-l="1">Pé direito</button></div></div>`;
     let n = 0, vez = 0, ult = 0; const bs = $$('[data-l]');
-    bs.forEach(b => b.onpointerdown = e => { e.preventDefault(); if (+b.dataset.l !== vez) return; n++; vez = 1 - vez; bs.forEach((x, i) => x.classList.toggle('vez', i === vez)); });
+    bs.forEach(b => b.onpointerdown = e => { e.preventDefault(); if (+b.dataset.l !== vez) return; n++; vez = 1 - vez; $('#anda').style.width = Math.min(100, 100 * n / g.meta) + '%'; bs.forEach((x, i) => x.classList.toggle('vez', i === vez)); });
     const t = setInterval(() => { if (n !== ult) { ult = n; joga({ n }); } }, 120); limpa = () => clearInterval(t);
   },
   quiz(g) {
-    app.innerHTML = `<div class="jogo"><h2>${esc(g.q)}</h2><div class="resp">${g.ops.map((o, i) => `<button class="a${i}" data-i="${i}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}</div></div>`;
+    app.innerHTML = `<div class="jogo"><p>${esc(g.n)}</p><h2>${esc(g.q)}</h2>${tempo(g.dur)}<div class="resp">${g.ops.map((o, i) => `<button class="a${i}" data-i="${i}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}</div></div>`;
     $$('[data-i]').forEach(b => b.onclick = () => { joga({ r: g.r, a: +b.dataset.i }); vibra(30); $$('[data-i]').forEach(x => x.disabled = true); b.classList.add('sel'); });
   },
   reflexo(g) {
@@ -167,13 +175,19 @@ const TIPOS = {
       if (g.st === 'go') { const ms = Math.round(performance.now() - t0); joga({ r: g.r, ms }); b.innerHTML = `<i>🎉</i>${ms} ms`; vibra(40); }
       else { joga({ r: g.r, cedo: 1 }); b.className = 'botao'; b.innerHTML = '<i>🙈</i>Queimou a largada!'; vibra(200); } };
   },
+  luzes(g) { // mostra a sequência que a pessoa vai repetir
+    app.innerHTML = `<div class="jogo"><h2>Rodada ${g.r}: decore ${g.seq.length} luzes</h2><div class="luzes4">${LUZES.map(c => `<i style="background:${c}"></i>`).join('')}</div></div>`;
+    const L = $$('.luzes4 i'), ts = [];
+    g.seq.forEach((c, i) => { ts.push(setTimeout(() => L[c].classList.add('on'), 1000 * (1 + i * g.vel)), setTimeout(() => L[c].classList.remove('on'), 1000 * (1 + (i + .7) * g.vel))); });
+    limpa = () => ts.forEach(clearTimeout);
+  },
   memoria(g) {
-    const C = ['#e0213d', '#ffc93c', '#1fae6d', '#2f7df0'], seq = [];
-    app.innerHTML = `<div class="jogo"><h2 id="q">Repita a sequência (0 de ${g.n})</h2><div class="luzes4">${C.map((c, i) => `<button data-i="${i}" style="background:${c}" aria-label="Luz ${i + 1}"></button>`).join('')}</div></div>`;
-    $$('[data-i]').forEach(b => b.onpointerdown = e => { e.preventDefault(); if (seq.length >= g.n) return; seq.push(+b.dataset.i); vibra(25); $('#q').textContent = `Repita a sequência (${seq.length} de ${g.n})`; if (seq.length === g.n) { joga({ r: g.r, seq }); $('#q').textContent = 'Enviado! Olhe para a TV.'; } });
+    const seq = [];
+    app.innerHTML = `<div class="jogo"><h2 id="q">Repita a sequência (0 de ${g.n})</h2>${tempo(g.dur)}<div class="luzes4">${LUZES.map((c, i) => `<button data-i="${i}" style="background:${c}" aria-label="Luz ${i + 1}"></button>`).join('')}</div></div>`;
+    $$('[data-i]').forEach(b => b.onpointerdown = e => { e.preventDefault(); if (seq.length >= g.n) return; seq.push(+b.dataset.i); vibra(25); $('#q').textContent = `Repita a sequência (${seq.length} de ${g.n})`; if (seq.length === g.n) { joga({ r: g.r, seq }); $('#q').textContent = 'Enviado! Espere os outros.'; } });
   },
   chuva(g) {
-    app.innerHTML = `<div class="jogo"><h2 id="q">0 pontos</h2><canvas></canvas></div>`;
+    app.innerHTML = `<div class="jogo"><h2 id="q">0 pontos</h2><p id="pos"></p><canvas></canvas></div>`;
     const cv = $('canvas'), x = cv.getContext('2d'), d = Math.min(2, devicePixelRatio || 1); let W, H, sx, itens = [], pts = 0, t0 = performance.now(), ant = t0, prox = 0, ult = 0, vivo = true, pisca = 0;
     const mede = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; sx ??= W / 2; }; mede(); addEventListener('resize', mede);
     const mexe = e => { sx = Math.max(24, Math.min(W - 24, e.clientX - cv.getBoundingClientRect().left)); }; cv.onpointerdown = cv.onpointermove = mexe;
@@ -187,7 +201,7 @@ const TIPOS = {
     requestAnimationFrame(passo); limpa = () => { vivo = false; removeEventListener('resize', mede); };
   },
   voto(g) {
-    app.innerHTML = `<div class="jogo"><h2>${esc(g.q)}</h2><div class="votos">${g.ops.map((o, i) => `<button data-i="${i}">${AV.svg(o.av, { corte: 'cabeca' })}${esc(o.nome)}</button>`).join('')}</div></div>`;
+    app.innerHTML = `<div class="jogo"><p>${esc(g.n)}</p><h2>${esc(g.q)}</h2>${tempo(g.dur)}<div class="votos">${g.ops.map((o, i) => `<button data-i="${i}">${AV.svg(o.av, { corte: 'cabeca' })}${esc(o.nome)}</button>`).join('')}</div></div>`;
     $$('[data-i]').forEach(b => b.onclick = () => { joga({ r: g.r, a: +b.dataset.i }); $$('[data-i]').forEach(x => x.disabled = true); b.classList.add('sel'); });
   }
 };

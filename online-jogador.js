@@ -1,10 +1,10 @@
-// Versão online: o celular se conecta direto à tela da TV.
+// Versão online: o celular se conecta direto à tela da festa.
 const SALA = new URLSearchParams(location.search).get('s') || '';
 let conexao = null; const esperando = [];
 window.fetch = async (u, o) => { if (conexao && conexao.open) conexao.send(o.body); else if (esperando.length < 50) esperando.push(o.body); return {}; };
 window.EventSource = class {
   constructor() {
-    if (!/^[a-z0-9]{8}$/.test(SALA)) { setTimeout(() => { app.innerHTML = '<div class="tela"><h1>Falta o código da festa</h1><p>Aponte a câmera para o QR Code que aparece na TV.</p></div>'; }); return; }
+    if (!/^[a-z0-9]{8}$/.test(SALA)) { setTimeout(() => { app.innerHTML = '<div class="tela"><h1>Falta o código da festa</h1><p>Aponte a câmera para o QR Code que aparece na tela da festa.</p></div>'; }); return; }
     this.visto = Date.now(); setTimeout(() => this.liga());
     setInterval(() => { if (Date.now() - this.visto > 14000) this.liga(); }, 3000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - this.visto > 6000) this.liga(); });

@@ -51,17 +51,17 @@ const JOGOS = {
       const META = 90, n = {}, cheg = [], tempo = {}; let acaba = null, t0 = 0;
       G.html(`${G.barra(45)}<div class="pistas">${G.P.map(i => `<div class="pista" data-c="${i}"><span class="nn">${esc(G.nome(i))}</span><div class="c">${AV.svg(G.av(i))}</div></div>`).join('')}</div>`);
       const pista = i => $$('.pista').find(e => e.dataset.c === i);
-      const vista = i => cheg.includes(i) ? { tipo: 'aviso', k: 'chegou', eu: 1, festa: 1, titulo: `Chegou em ${cheg.indexOf(i) + 1}º!`, texto: 'Agora torça pelos outros.' } : { tipo: 'corrida', k: 'corrida' };
+      const vista = i => cheg.includes(i) ? { tipo: 'aviso', k: 'chegou', eu: 1, festa: 1, titulo: `Chegou em ${cheg.indexOf(i) + 1}º!`, texto: 'Agora torça pelos outros.' } : { tipo: 'corrida', k: 'corrida', meta: META, pos: `Você está em ${1 + G.P.filter(x => (n[x] || 0) > (n[i] || 0)).length}º de ${G.P.length}` };
       const fim = () => G.fim(new Map(G.P.map(i => { const c = cheg.indexOf(i); return [i, c >= 0 ? (G.turno ? { v: 1e6 - tempo[i], t: (tempo[i] / 1000).toFixed(1).replace('.', ',') + ' s' } : { v: 10000 - c, t: 'chegou!' }) : { v: n[i] || 0, t: Math.round(100 * (n[i] || 0) / META) + '% do caminho' }]; })));
       G.recebe = (i, m) => {
         if (!Number.isInteger(m.n) || cheg.includes(i)) return; n[i] = Math.max(n[i] || 0, Math.min(META, m.n)); const e = pista(i); $('.c', e).style.left = 100 * n[i] / META + '%';
         if (n[i] >= META) { cheg.push(i); tempo[i] = performance.now() - t0; e.insertAdjacentHTML('beforeend', `<span class="lug">${cheg.length}º</span>`); $('.c', e).innerHTML = AV.svg(G.av(i), { pose: 'festa' }); G.som('certo'); G.mostra(vista); if (cheg.length === G.P.length) G.depois(1.5, fim); else if (!acaba && cheg.length >= Math.min(3, G.P.length - 1)) acaba = G.depois(8, fim); }
       };
-      t0 = performance.now(); G.som('vai'); G.mostra(vista); G.depois(45, fim);
+      t0 = performance.now(); G.som('vai'); G.mostra(vista); G.cada(.7, G.atualiza); G.depois(45, fim);
     }
   },
   quiz: {
-    nome: 'Quiz de Natal', ico: '🎄', cor: '#0f6b4c', desc: '7 perguntas. Acertar rápido vale mais.', como: 'A pergunta aparece aqui e as respostas também no celular. São 15 segundos cada, e quem acerta mais rápido ganha mais.',
+    nome: 'Quiz de Natal', ico: '🎄', cor: '#0f6b4c', desc: '7 perguntas. Acertar rápido vale mais.', como: 'A pergunta e as respostas aparecem no seu celular. São 15 segundos cada, e quem acerta mais rápido ganha mais.',
     joga(G) {
       const Q = tira('q', PERGUNTAS, G.turno ? 3 : 7), pts = new Map(G.P.map(i => [i, 0])); let r = -1;
       const rodada = () => {
@@ -76,7 +76,7 @@ const JOGOS = {
           G.mostra(i => ({ tipo: 'aviso', k: 'qr' + r, titulo: ganho[i] ? 'Acertou!' : resp[i] ? 'Errou!' : 'Acabou o tempo!', texto: ganho[i] ? `+${ganho[i]} no quiz` : `A resposta era: ${certa}` })); G.depois(5, rodada);
         };
         G.recebe = (i, m) => { if (!aberta || m.r !== r || resp[i] || !(m.a >= 0 && m.a < 4)) return; resp[i] = { a: m.a, t: Math.min(15, (performance.now() - t0) / 1000) }; $$('.cara').find(x => x.dataset.c === i)?.classList.add('foi'); if (Object.keys(resp).length === G.P.length) G.depois(.4, mostra), aberta = false; };
-        t = G.depois(15, () => { if (aberta) mostra(); }); G.mostra(() => ({ tipo: 'quiz', k: 'q' + r, r, q, ops }));
+        t = G.depois(15, () => { if (aberta) mostra(); }); G.mostra(() => ({ tipo: 'quiz', k: 'q' + r, r, q, ops, dur: 15, n: `Pergunta ${r + 1} de ${Q.length}` }));
       }; rodada();
     }
   },
@@ -91,7 +91,8 @@ const JOGOS = {
         const fim = () => {
           G.recebe = null; const g = {}; G.P.forEach(i => { const x = res[i]; g[i] = x > 0 ? Math.max(100, 1000 - Math.round(x * .6)) : 0; tot.set(i, tot.get(i) + g[i]); });
           const m = G.P.filter(i => res[i] > 0).sort((a, b) => res[a] - res[b]); $('.quadro h2').textContent = m.length ? `${G.nome(m[0])} foi o mais rápido!` : 'Ninguém pegou!';
-          $$('.cara').forEach(x => { const v = res[x.dataset.c]; x.className = 'cara ' + (v > 0 ? 'foi' : 'fora'); $('small', x).textContent = v > 0 ? v + ' ms' : v === -1 ? 'queimou' : 'dormiu'; }); G.depois(3.5, rodada);
+          $$('.cara').forEach(x => { const v = res[x.dataset.c]; x.className = 'cara ' + (v > 0 ? 'foi' : 'fora'); $('small', x).textContent = v > 0 ? v + ' ms' : v === -1 ? 'queimou' : 'dormiu'; });
+          G.mostra(i => ({ tipo: 'aviso', k: 'rr' + r, titulo: res[i] > 0 ? `${res[i]} ms: +${g[i]}` : res[i] === -1 ? 'Queimou a largada!' : 'Não deu tempo!', texto: m.length ? `Mais rápido: ${G.nome(m[0])}, com ${res[m[0]]} ms.` : 'Ninguém pegou!' })); G.depois(3.5, rodada);
         };
         let fimT; G.recebe = (i, m) => { if (m.r !== r || i in res) return; if (m.cedo) res[i] = -1; else if (aberta && m.ms > 0) res[i] = Math.max(80, Math.min(2500, Math.round(m.ms))); else return; $$('.cara').find(x => x.dataset.c === i)?.classList.add('foi'); if (aberta && Object.keys(res).length === G.P.length) { G.cancela(fimT); G.recebe = null; G.depois(.3, fim); } };
         const vai = () => { aberta = true; tela('🎁', 'PEGUE!'); G.som('vai'); fase('go'); fimT = G.depois(3, fim); };
@@ -101,17 +102,18 @@ const JOGOS = {
     }
   },
   memoria: {
-    nome: 'Pisca-pisca maluco', ico: '💡', cor: '#b0520a', desc: 'Decore a sequência das luzes e repita no celular.', como: 'As luzes piscam aqui na TV. Quando pararem, repita a ordem no celular. A cada rodada a sequência cresce, e quem erra sai.',
+    nome: 'Pisca-pisca maluco', ico: '💡', cor: '#b0520a', desc: 'Decore a sequência das luzes e repita no celular.', como: 'As luzes piscam no seu celular. Quando pararem, repita a ordem. A cada rodada a sequência cresce, e quem erra sai.',
     joga(G) {
       const C = ['#e0213d', '#ffc93c', '#1fae6d', '#2f7df0'], pts = new Map(G.P.map(i => [i, 0])), seq = []; let den = G.P.slice(), r = 0; for (let i = 0; i < 2; i++) seq.push(Math.floor(Math.random() * 4));
+      const fora = () => ({ tipo: 'aviso', k: 'fora' + r, titulo: 'Você saiu', texto: `Rodada ${r}. Ainda jogando: ${den.map(G.nome).join(', ')}.` });
       const rodada = () => {
         r++; seq.push(Math.floor(Math.random() * 4)); const vel = Math.max(.32, .75 - r * .05), ok = new Set(), foi = new Set(), pos = [];
         G.meio(`<h2>Rodada ${r}: decore ${seq.length} luzes</h2><div class="luzes">${C.map(c => `<i style="background:${c};--g:${c}"></i>`).join('')}</div><div id="tb" style="width:60%"></div><div class="caras">${G.P.map(i => G.cara(i, '', den.includes(i) ? '' : 'fora')).join('')}</div>`);
-        G.mostra(i => den.includes(i) ? { tipo: 'aviso', k: 'm' + r, titulo: 'Olhe para a TV!', texto: 'Decore a ordem das luzes.' } : { tipo: 'aviso', k: 'fora', titulo: 'Você saiu', texto: 'Fique de olho em quem continua.' });
+        G.mostra(i => den.includes(i) ? { tipo: 'luzes', k: 'm' + r, r, seq: seq.slice(), vel } : fora());
         const L = $$('.luzes i'); seq.forEach((c, i) => { G.depois(1 + i * vel, () => { L[c].classList.add('on'); G.som('tique'); }); G.depois(1 + (i + .7) * vel, () => L[c].classList.remove('on')); });
-        G.depois(1.2 + seq.length * vel, () => {
-          const dur = 4 + seq.length * 1.1; let t; $('.quadro h2').textContent = 'Agora repita no celular!'; $('#tb').innerHTML = G.barra(dur); G.som('vai'); G.mostra(i => den.includes(i) ? { tipo: 'memoria', k: 'mr' + r, r, n: seq.length } : { tipo: 'aviso', k: 'fora', titulo: 'Você saiu', texto: 'Fique de olho em quem continua.' });
-          const fim = () => { G.recebe = null; den.forEach(i => { if (ok.has(i)) pts.set(i, r * 100 + Math.max(0, 40 - pos.indexOf(i))); }); $('.quadro h2').textContent = ok.size ? `${ok.size} acertou(aram)!` : 'Ninguém acertou!'; $$('.cara').forEach(x => { if (den.includes(x.dataset.c)) { x.className = 'cara ' + (ok.has(x.dataset.c) ? 'foi' : 'fora'); $('small', x).textContent = ok.has(x.dataset.c) ? 'acertou' : 'errou'; } }); den = den.filter(i => ok.has(i)); G.depois(2.5, () => den.length && r < 10 && !(den.length === 1 && G.P.length > 1) ? rodada() : G.fim(new Map([...pts].map(([i, v]) => [i, { v, t: Math.floor(v / 100) + ' rodada(s)' }])))); };
+        G.depois(1.6 + seq.length * vel, () => {
+          const dur = 4 + seq.length * 1.1; let t; $('.quadro h2').textContent = 'Agora repita no celular!'; $('#tb').innerHTML = G.barra(dur); G.som('vai'); G.mostra(i => den.includes(i) ? { tipo: 'memoria', k: 'mr' + r, r, n: seq.length, dur } : fora());
+          const fim = () => { G.recebe = null; den.forEach(i => { if (ok.has(i)) pts.set(i, r * 100 + Math.max(0, 40 - pos.indexOf(i))); }); $('.quadro h2').textContent = ok.size ? `${ok.size} acertou(aram)!` : 'Ninguém acertou!'; $$('.cara').forEach(x => { if (den.includes(x.dataset.c)) { x.className = 'cara ' + (ok.has(x.dataset.c) ? 'foi' : 'fora'); $('small', x).textContent = ok.has(x.dataset.c) ? 'acertou' : 'errou'; } }); const jogou = den; den = den.filter(i => ok.has(i)); G.mostra(i => jogou.includes(i) ? { tipo: 'aviso', k: 'mf' + r, titulo: ok.has(i) ? 'Acertou!' : 'Errou!', texto: ok.has(i) ? 'Você continua no jogo.' : `Você foi até a rodada ${r}.` } : fora()); G.depois(2.5, () => den.length && r < 10 && !(den.length === 1 && G.P.length > 1) ? rodada() : G.fim(new Map([...pts].map(([i, v]) => [i, { v, t: Math.floor(v / 100) + ' rodada(s)' }])))); };
           G.recebe = (i, m) => { if (m.r !== r || foi.has(i) || !den.includes(i) || !Array.isArray(m.seq)) return; foi.add(i); if (m.seq.length === seq.length && seq.every((c, k) => c === m.seq[k])) { ok.add(i); pos.push(i); } if (foi.size === den.length) { G.cancela(t); G.recebe = null; G.depois(.4, fim); } };
           t = G.depois(dur, fim);
         });
@@ -123,7 +125,7 @@ const JOGOS = {
     joga(G) {
       const pts = new Map(G.P.map(i => [i, 0])); G.html(`<h2>Pegue tudo que cair!</h2>${G.barra(35)}<div class="rank"></div>`);
       const pinta = () => { $('.rank').innerHTML = G.P.slice().sort((a, b) => pts.get(b) - pts.get(a)).map((i, k) => `<div><b>${k + 1}º</b>${AV.svg(G.av(i), { corte: 'cabeca' })}<span>${esc(G.nome(i))}</span><small></small><em>${pts.get(i)}</em></div>`).join(''); };
-      pinta(); G.cada(.6, pinta); G.recebe = (i, m) => { if (Number.isFinite(m.pts)) pts.set(i, Math.max(0, Math.min(300, Math.round(m.pts)))); }; G.som('vai'); G.mostra(() => ({ tipo: 'chuva', k: 'chuva', dur: 35 })); G.depois(37, () => G.fim(pts));
+      pinta(); G.cada(.6, () => { pinta(); G.atualiza(); }); G.recebe = (i, m) => { if (Number.isFinite(m.pts)) pts.set(i, Math.max(0, Math.min(300, Math.round(m.pts)))); }; G.som('vai'); G.mostra(i => ({ tipo: 'chuva', k: 'chuva', dur: 35, pos: `Você está em ${1 + G.P.filter(x => pts.get(x) > pts.get(i)).length}º de ${G.P.length}` })); G.depois(37, () => G.fim(pts));
     }
   },
   voto: {
@@ -136,10 +138,10 @@ const JOGOS = {
         const fim = () => {
           const c = G.P.map((_, k) => Object.values(v).filter(x => x === k).length), mx = Math.max(...c), top = c.map((x, k) => x === mx && mx > 0 ? k : -1).filter(k => k >= 0); G.P.forEach(i => { if (top.includes(v[i])) pts.set(i, pts.get(i) + 1); });
           G.meio(top.length ? `<p>${esc(Q[r])}</p><div class="linha">${top.slice(0, 4).map(k => `<div><div class="grande">${AV.svg(G.av(G.P[k]), { pose: 'festa' })}</div><h2>${esc(G.nome(G.P[k]))}</h2></div>`).join('')}</div><p>${top.length > 1 ? 'Empate, com' : 'Com'} ${mx} voto(s)${top.length > 1 ? ' cada' : ''}!</p>` : '<h2>Ninguém votou!</h2>'); G.som('vitoria');
-          G.mostra(i => ({ tipo: 'aviso', k: 'vr' + r, titulo: top.includes(G.P.indexOf(i)) ? 'A família escolheu você!' : top.includes(v[i]) ? 'Votou com a maioria!' : 'Você pensou diferente', texto: top.includes(v[i]) ? '+1 acerto' : 'Sem ponto nesta rodada.' })); G.depois(6, rodada);
+          G.mostra(i => ({ tipo: 'aviso', k: 'vr' + r, av: top.length ? G.av(G.P[top[0]]) : null, titulo: top.includes(G.P.indexOf(i)) ? 'A família escolheu você!' : top.includes(v[i]) ? 'Votou com a maioria!' : 'Você pensou diferente', texto: (top.length ? `Mais votado: ${top.slice(0, 4).map(k => G.nome(G.P[k])).join(', ')}. ` : 'Ninguém votou. ') + (top.includes(v[i]) ? '+1 acerto' : 'Sem ponto nesta rodada.') })); G.depois(6, rodada);
         };
         G.recebe = (i, m) => { if (!aberta || m.r !== r || i in v || !(Number.isInteger(m.a) && G.P[m.a])) return; v[i] = m.a; $('#qt').textContent = `${Object.keys(v).length} de ${G.P.length} votaram`; if (Object.keys(v).length === G.P.length) { aberta = false; G.cancela(t); G.depois(.6, fim); } };
-        t = G.depois(25, () => { aberta = false; fim(); }); G.mostra(() => ({ tipo: 'voto', k: 'v' + r, r, q: Q[r], ops: G.P.map(i => ({ nome: G.nome(i), av: G.av(i) })) }));
+        t = G.depois(25, () => { aberta = false; fim(); }); G.mostra(() => ({ tipo: 'voto', k: 'v' + r, r, q: Q[r], dur: 25, n: `Frase ${r + 1} de ${Q.length}`, ops: G.P.map(i => ({ nome: G.nome(i), av: G.av(i) })) }));
       }; rodada();
     }
   },
@@ -149,9 +151,9 @@ const JOGOS = {
       let ant = null;
       const gira = () => {
         const L = G.P.filter(i => S.j[i]), op = L.length > 1 ? L.filter(i => i !== ant) : L, eu = op[Math.floor(Math.random() * op.length)], d = tira('d', DESAFIOS, 1)[0]; if (!eu) return ir('menu'); ant = eu; let k = 0;
-        G.aviso('gira' + Math.random(), 'Quem será?', 'A roleta está girando na TV…'); const N = 16;
+        G.aviso('gira' + Math.random(), 'Quem será?', 'A roleta está girando…'); const N = 16;
         const passo = () => { const i = k === N ? eu : L[k % L.length]; G.meio(`<div class="grande">${AV.svg(G.av(i), { pose: k === N ? 'festa' : '' })}</div><h2>${esc(G.nome(i))}</h2>${k === N ? `<p>${esc(d)}</p><div class="linha"><button class="bt verde" id="s">Cumpriu: +50</button><button class="bt" id="n">Amarelou: −20</button><button class="bt claro" id="p">Outro desafio</button></div>` : ''}`); G.som(k === N ? 'vitoria' : 'tique'); if (k++ < N) return G.depois(.07 + (k / N) ** 2 * .3, passo);
-          G.fase = 'fim'; G.mostra(j => ({ tipo: 'aviso', k: 'd' + d, eu: j === eu, festa: 1, vibra: j === eu, titulo: j === eu ? 'É você!' : `Vai, ${G.nome(eu)}!`, texto: j === eu ? d : 'Veja se o desafio vale os pontos.' }));
+          G.fase = 'fim'; G.mostra(j => ({ tipo: 'aviso', k: 'd' + d, av: G.av(eu), festa: 1, vibra: j === eu, titulo: j === eu ? 'É você!' : `Vai, ${G.nome(eu)}!`, texto: d }));
           $('#s').onclick = () => { pontua(eu, 50); G.som('certo'); confete(); lista(); gira(); }; $('#n').onclick = () => { pontua(eu, -20); G.som('perde'); lista(); gira(); }; $('#p').onclick = gira; };
         passo();
       }; gira();
