@@ -5,7 +5,7 @@ Jogo para a família: um computador mostra o QR Code, cada pessoa entra pelo cel
 ## Como jogar
 
 1. Abra https://kauabreno88-spec.github.io/feliz-natal/ no computador. Não precisa de TV.
-2. Cada pessoa aponta a câmera do celular para o QR Code.
+2. Cada pessoa aponta a câmera do celular para o QR Code ou abre o link enviado por **Copiar link** ou **WhatsApp**. Cabem até 20 pessoas.
 3. Todos criam o personagem e aparecem na sala. Escolha um jogo em **Mini jogos**, no computador, e todo mundo joga olhando só para o celular.
 
 Deixe a página do computador aberta durante a festa: é ela que guarda os pontos, salvos naquele navegador.

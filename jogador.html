@@ -66,7 +66,7 @@ body { background: var(--vinho); color: #fff; overflow: hidden; }
 <body>
 <div id="queda" hidden>Reconectando com a festa…</div>
 <div id="app"><div class="tela"><h1>Entrando na festa…</h1><p>Se demorar, confira se a página da festa está aberta no computador.</p></div></div>
-<script src="avatar.js"></script><script src="three.min.js"></script><script src="avatar3d.js"></script><script src="peerjs.min.js"></script><script src="mqtt.min.js"></script><script src="rele.js?v=2"></script><script src="online-jogador.js?v=2"></script>
+<script src="avatar.js"></script><script src="three.min.js"></script><script src="avatar3d.js?v=2"></script><script src="peerjs.min.js"></script><script src="mqtt.min.js"></script><script src="rele.js?v=2"></script><script src="online-jogador.js?v=2"></script>
 <script>
 const app = document.getElementById('app'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const guarda = { ler: k => { try { return localStorage.getItem(k); } catch { return null; } }, por: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -87,6 +87,7 @@ es.onmessage = e => { let v; try { v = JSON.parse(e.data); } catch { return; } v
 function mostra() {
   const v = visao; if (!v) return;
   if (v.s === 'novo' || editando) { if (chave !== 'criador') { chave = 'criador'; troca(); criador(); } return; }
+  if (v.s === 'cheia') { if (chave !== 'cheia') { chave = 'cheia'; troca(); app.innerHTML = '<div class="tela"><h1>A festa está cheia</h1><p>Já tem 20 pessoas. Se alguém for removido no placar do computador, você entra aqui sozinho.</p></div>'; } return; }
   const k = v.g ? v.g.k : v.s;
   if (k !== chave) { chave = k; troca(); (v.g ? TIPOS[v.g.tipo] : espera)(v.g, v); }
   const pt = $('#pt'); if (pt && v.me) pt.textContent = `${v.me.pontos} pontos · ${v.me.lugar}º lugar`;
@@ -146,7 +147,7 @@ function espera(_, v) {
     <div class="linha"><button class="bt ouro" data-e="pula">Pular</button><button class="bt ouro" data-e="danca">Dançar</button><button class="bt ouro" data-e="gira">Girar</button></div>
     <div class="linha falas">${FALAS.map((f, i) => `<button data-f="${i}">${f}</button>`).join('')}</div>
     <button class="bt claro" id="muda">Mudar personagem</button></div>`;
-  $$('[data-e]').forEach(b => b.onclick = () => { envia({ t: 'gesto', e: b.dataset.e }); const u = $('#eu'); u.className = 'boneco'; void u.offsetWidth; u.className = 'boneco ' + b.dataset.e; });
+  $$('[data-e]').forEach(b => b.onclick = () => { envia({ t: 'gesto', e: b.dataset.e }); const u = $('#eu'); u.dataset.gesto = Date.now(); u.className = 'boneco'; void u.offsetWidth; u.className = 'boneco ' + b.dataset.e; });
   $$('[data-f]').forEach(b => b.onclick = () => envia({ t: 'fala', f: +b.dataset.f }));
   $('#muda').onclick = () => { editando = true; mostra(); };
 }

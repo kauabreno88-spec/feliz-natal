@@ -421,7 +421,7 @@
   function poeFoto(c) { const { av, corte, pose } = c.dataset, h = alturaDe(c, corte), f = foto(av, corte, pose, h); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); }
   function chegou(raiz) {
     const L = raiz.matches?.('canvas.av') ? [raiz] : raiz.querySelectorAll?.('canvas.av') || [];
-    L.forEach(c => { if (c.dataset.vivo && !parado.matches) vivos.set(c, { t0: 0, g: '' }); else { const { av, corte, pose } = c.dataset; if (fotos.has(av + corte + pose + alturaDe(c, corte))) poeFoto(c); else fila.add(c); } });
+    L.forEach(c => { if (c.dataset.vivo) vivos.set(c, { t0: 0, g: '', n: '' }); if (!c.dataset.vivo || parado.matches) { const { av, corte, pose } = c.dataset; if (fotos.has(av + corte + pose + alturaDe(c, corte))) poeFoto(c); else fila.add(c); } });
   }
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && chegou(n)))).observe(document.documentElement, { childList: true, subtree: true });
   let vez = 0;
@@ -430,7 +430,10 @@
     vivos.forEach((_, c) => { if (!c.isConnected) vivos.delete(c); }); const V2 = [...vivos.keys()];
     for (let i = 0; i < V2.length; i++) { // com muita gente, reveza para não travar
       if (i && performance.now() - ini > 11) break; const c = V2[vez++ % V2.length], v = vivos.get(c), caixa2 = c.closest('.pula, .danca, .gira'), g = caixa2 ? ['pula', 'danca', 'gira'].find(x => caixa2.classList.contains(x)) : '';
-      if (g !== v.g) { v.g = g; v.t0 = t; } if (!c.clientHeight) continue; const { av, corte } = c.dataset; let pose = c.dataset.pose; if (pose === 'corre' && !(+c.dataset.ate > agora)) pose = 'lado';
+      const n = caixa2?.dataset.gesto || '';
+      if (g !== v.g || n !== v.n) { if (!g && parado.matches) fila.add(c); v.g = g; v.n = n; v.t0 = t; } // n muda a cada toque: repetir o gesto recomeça a animação
+      if (!c.clientHeight || (parado.matches && !g)) continue; // com "reduzir movimento", só se mexe quando a pessoa pede
+      const { av, corte } = c.dataset; let pose = c.dataset.pose; if (pose === 'corre' && !(+c.dataset.ate > agora)) pose = 'lado';
       const [W, H] = desenha(av, corte, g || pose, alturaDe(c, corte), g ? t - v.t0 : t, true, +c.dataset.giro || 0); copia(c, W, H);
     }
     const ini2 = performance.now(); for (const c of fila) { fila.delete(c); if (c.isConnected) poeFoto(c); if (performance.now() - ini2 > 9) break; } // sempre ao menos uma miniatura

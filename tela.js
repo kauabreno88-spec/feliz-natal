@@ -1,6 +1,7 @@
 // A tela da festa (no computador) guarda o estado e manda para cada celular o que ele deve mostrar.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const palco = $('#palco');
+const MAX = 20; // limite de pessoas na festa
 let S = { j: {}, cen: 'vila', passo: 10, placar: true }, on = new Set(), url = location.origin + '/', tela = 'sala', jogo = null;
 const X = { 'X-Festa': '1' };
 
@@ -23,7 +24,7 @@ async function escoa() {
   enviando = false;
 }
 function visao(i) {
-  const p = S.j[i]; if (!p) return { s: 'novo' };
+  const p = S.j[i]; if (!p) return { s: ids().length >= MAX ? 'cheia' : 'novo' };
   const v = { s: 'sala', me: { nome: p.nome, pontos: p.pontos, lugar: lugar(i) } };
   if (jogo) { if (jogo.P.includes(i)) v.g = jogo.visao(i); else v.s = 'jogando'; }
   return v;
@@ -39,7 +40,7 @@ function recebe(d) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'entrar') {
     const nome = String(m.nome || '').replace(/\s+/g, ' ').trim().slice(0, 14); if (!nome) return;
-    const novo = !S.j[i]; if (novo && ids().length >= 40) return;
+    const novo = !S.j[i]; if (novo && ids().length >= MAX) return manda([i]);
     S.j[i] = { ...(S.j[i] || { pontos: 0, n: 1 + Math.max(0, ...Object.values(S.j).map(p => p.n)) }), nome, av: AV.limpar(m.av) };
     if (novo) { som('entra'); if (tela !== 'sala') avisa(nome + ' entrou na festa!'); }
     salva(); mudou(); manda(novo ? null : [i]); return;
@@ -51,7 +52,8 @@ function recebe(d) {
 }
 const FALAS = ['Feliz Natal!', 'Cadê a ceia?', 'Vou ganhar!', 'Roubou!', 'É pavê?', 'Kkkkkk'];
 const boneco = i => $$('[data-p]', palco).find(e => e.dataset.p === i);
-function gesto(i, e) { const b = boneco(i)?.querySelector('.bon'); if (!b) return; b.classList.remove('pula', 'danca', 'gira', 'parado'); void b.offsetWidth; b.classList.add(e); setTimeout(() => { b.classList.remove(e); b.classList.add('parado'); }, 3000); }
+let nGesto = 0;
+function gesto(i, e) { const b = boneco(i)?.querySelector('.bon'); if (!b) return; clearTimeout(b.tGesto); b.dataset.gesto = ++nGesto; b.classList.remove('pula', 'danca', 'gira', 'parado'); void b.offsetWidth; b.classList.add(e); b.tGesto = setTimeout(() => { b.classList.remove(e); b.classList.add('parado'); }, 3000); }
 function fala(i, t) { const b = boneco(i); if (!b) return; b.querySelector('.balao')?.remove(); const s = document.createElement('div'); s.className = 'balao'; s.textContent = t; b.append(s); setTimeout(() => s.remove(), 3000); }
 
 /* ---------- telas ---------- */
@@ -63,7 +65,7 @@ function desenha() {
   lista(); ({ sala, podio, menu })[tela]?.();
 }
 function sala() {
-  if (!$('.turma.sala', palco)) palco.innerHTML = window.INICIO_SOLO || `<div class="convite"><h2>Entre na festa!</h2>${qrSvg(url)}<p>Aponte a câmera do celular<br>para este QR Code</p></div><div class="turma sala"></div>`;
+  if (!$('.turma.sala', palco)) palco.innerHTML = window.INICIO_SOLO || `<div class="convite"><h2>Entre na festa!</h2>${qrSvg(url)}<p>Aponte a câmera do celular<br>para este QR Code</p><p class="ou">ou mande o link:</p><div class="envia"><button class="bt ouro" id="copia">Copiar link</button><a class="bt verde" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Entre na nossa Festa de Natal pelo celular: ' + url)}">WhatsApp</a></div></div><div class="turma sala"></div>`;
   const T = $('.turma', palco), L = ids().sort((a, b) => S.j[a].n - S.j[b].n);
   $('.vaziao', palco)?.remove(); if (!L.length) palco.insertAdjacentHTML('beforeend', '<h2 class="vaziao">Quem vai ser o primeiro a chegar?</h2>');
   $$('.pes', T).forEach(e => { if (!S.j[e.dataset.p]) e.remove(); });
@@ -75,6 +77,10 @@ function sala() {
   });
   arruma(T, L.length);
 }
+palco.addEventListener('click', async e => {
+  if (!e.target.closest('#copia')) return;
+  try { await navigator.clipboard.writeText(url); avisa('Link copiado! Agora é só colar na conversa.'); } catch { prompt('Copie o link da festa:', url); }
+});
 function arruma(T, n) { // maior tamanho em que todo mundo cabe
   if (!n) return; const W = T.clientWidth, H = T.clientHeight; let best = [0, 1];
   for (let f = 1; f <= 5; f++) { const col = Math.ceil(n / f), h = Math.min(H / f, W / col / .62, H * .72); if (h > best[0]) best = [h, col]; }
