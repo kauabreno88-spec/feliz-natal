@@ -66,7 +66,7 @@ body { background: var(--vinho); color: #fff; overflow: hidden; }
 <body>
 <div id="queda" hidden>Reconectando com a festa…</div>
 <div id="app"><div class="tela"><h1>Entrando na festa…</h1><p>Se demorar, confira se a página da festa está aberta no computador.</p></div></div>
-<script src="avatar.js"></script><script src="three.min.js"></script><script src="avatar3d.js"></script><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script><script src="online-jogador.js"></script>
+<script src="avatar.js"></script><script src="three.min.js"></script><script src="avatar3d.js"></script><script src="peerjs.min.js"></script><script src="mqtt.min.js"></script><script src="rele.js?v=2"></script><script src="online-jogador.js?v=2"></script>
 <script>
 const app = document.getElementById('app'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const guarda = { ler: k => { try { return localStorage.getItem(k); } catch { return null; } }, por: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };

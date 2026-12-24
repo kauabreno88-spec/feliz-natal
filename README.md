@@ -22,4 +22,4 @@ Em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta 
 
 As perguntas, frases e desafios ficam no começo de `jogos.js`.
 
-A conexão entre celular e computador usa [PeerJS](https://peerjs.com) e precisa de internet.
+A conexão entre celular e computador usa [PeerJS](https://peerjs.com) e precisa de internet. Quando a rede bloqueia a conexão direta (comum no 4G), o celular passa sozinho para o caminho reserva de `rele.js`, que usa servidores MQTT públicos com as mensagens cifradas ([MQTT.js](https://github.com/mqttjs/MQTT.js), licença MIT).
