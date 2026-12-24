@@ -70,7 +70,7 @@ function sala() {
   L.forEach(i => {
     const p = S.j[i], k = JSON.stringify(p.av); let e = boneco(i);
     if (!e) { e = document.createElement('div'); e.dataset.p = i; e.className = 'pes entra'; e.innerHTML = '<div class="bon parado"></div><div class="no"></div>'; T.append(e); }
-    if (e.dataset.k !== k) { e.dataset.k = k; $('.bon', e).innerHTML = AV.svg(p.av); }
+    if (e.dataset.k !== k) { e.dataset.k = k; $('.bon', e).innerHTML = AV.svg(p.av, { vivo: 1 }); }
     $('.no', e).textContent = p.nome; e.classList.toggle('off', !on.has(i));
   });
   arruma(T, L.length);
@@ -82,9 +82,9 @@ function arruma(T, n) { // maior tamanho em que todo mundo cabe
 }
 addEventListener('resize', () => { if (tela === 'sala') sala(); });
 function podio() {
-  const O = ordem(), pes = i => `<div class="pes ${on.has(i) ? '' : 'off'}" data-p="${i}"><div class="bon parado">${AV.svg(S.j[i].av)}</div><div class="no">${esc(S.j[i].nome)}</div></div>`;
+  const O = ordem(), pes = i => `<div class="pes ${on.has(i) ? '' : 'off'}" data-p="${i}"><div class="bon parado">${AV.svg(S.j[i].av, { vivo: 1 })}</div><div class="no">${esc(S.j[i].nome)}</div></div>`;
   if (!O.length) { palco.innerHTML = '<div class="quadro meio"><h2>O pódio está vazio</h2><p>Volte para a Sala e peça para a família entrar pelo QR Code.</p></div>'; return; }
-  const deg = n => { const i = O[n - 1]; return i ? `<div class="deg d${n}" data-p="${i}"><div class="bon parado">${AV.svg(S.j[i].av, { pose: 'festa' })}</div><div class="bl"><b>${lugar(i)}º</b><span>${esc(S.j[i].nome)}</span><span>${S.j[i].pontos} pts</span></div></div>` : ''; };
+  const deg = n => { const i = O[n - 1]; return i ? `<div class="deg d${n}" data-p="${i}"><div class="bon parado">${AV.svg(S.j[i].av, { pose: 'festa', vivo: 1 })}</div><div class="bl"><b>${lugar(i)}º</b><span>${esc(S.j[i].nome)}</span><span>${S.j[i].pontos} pts</span></div></div>` : ''; };
   const R = O.slice(3);
   palco.innerHTML = `<div class="podio"><div class="fila">${R.filter((_, k) => k % 2 === 0).map(pes).join('')}</div>${deg(2)}${deg(1)}${deg(3)}<div class="fila">${R.filter((_, k) => k % 2).map(pes).join('')}</div></div>`;
 }

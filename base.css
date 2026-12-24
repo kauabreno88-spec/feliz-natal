@@ -16,12 +16,12 @@ button:disabled { cursor: default; opacity: .5; }
 .bt.verde { --c: var(--pinho); --s: #073b2a; }
 .bt.ouro { --c: var(--ouro); --s: #b27a06; color: var(--tinta); }
 .bt.claro { --c: #fff; --s: #a9b6d3; color: var(--tinta); }
-svg.av { display: block; overflow: visible; }
+.av { display: block; overflow: visible; object-fit: contain; }
 .lz { animation: lz 1.5s steps(1) infinite; } .lz1 { animation-delay: .5s; } .lz2 { animation-delay: 1s; }
 @keyframes lz { 0%, 66% { filter: none; } 67%, 100% { filter: brightness(.55); } }
 .parado .corpo { transform-origin: 100px 308px; animation: respira 2.4s ease-in-out infinite; }
 @keyframes respira { 50% { transform: scale(1.02, .975); } }
-.pula svg.av { animation: pula .55s ease-out 3; }
+.pula .av { animation: pula .55s ease-out 3; }
 @keyframes pula { 0%, 100% { transform: translateY(0) scale(1.05, .93); } 45% { transform: translateY(-26%) scale(.97, 1.05); } }
 .danca svg.av { transform-origin: 50% 96%; animation: danca .5s ease-in-out 6 alternate; }
 @keyframes danca { from { transform: rotate(-11deg) translateX(-5%); } to { transform: rotate(11deg) translateX(5%); } }

@@ -13,7 +13,7 @@ body { background: var(--vinho); color: #fff; overflow: hidden; }
 #queda { position: fixed; inset: 0 0 auto; background: var(--ouro); color: var(--tinta); text-align: center; padding: .4rem; z-index: 9; }
 /* criador */
 .palco { position: relative; flex: 0 0 36%; min-height: 0; display: flex; justify-content: center; background: radial-gradient(ellipse 60% 16% at 50% 96%, #6c0d28 98%, transparent), var(--vinho); }
-.palco svg.av { height: 100%; padding: 6px 0 4px; }
+.palco .av { touch-action: none; height: 100%; padding: 6px 0 4px; }
 .palco .bt { position: absolute; right: 12px; bottom: 14px; }
 .nome { display: flex; gap: .6rem; padding: .5rem .8rem; }
 .nome input { flex: 1; min-width: 0; font-size: 1.15rem; font-weight: 800; padding: .45em .8em; border: 3px solid var(--tinta); border-radius: 1em; background: #fff; color: var(--tinta); }
@@ -24,7 +24,7 @@ body { background: var(--vinho); color: #fff; overflow: hidden; }
 .opcoes h3 { font-size: 1rem; margin: .9rem 0 .45rem; } .opcoes h3:first-child { margin-top: 0; }
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: .5rem; }
 .grade button { background: #fff; border: 3px solid #cfdaf0; border-radius: .9rem; padding: .3rem .2rem .25rem; font-size: .8rem; line-height: 1.1; display: flex; flex-direction: column; align-items: center; gap: .2rem; overflow: hidden; }
-.grade svg.av { height: 96px; width: 100%; overflow: hidden; }
+.grade .av { height: 96px; width: 100%; overflow: hidden; }
 .grade button[aria-pressed=true] { border-color: var(--cereja); background: #ffe3e8; }
 .cores { display: flex; flex-wrap: wrap; gap: .5rem; }
 .cores button { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--tinta); }
@@ -32,7 +32,7 @@ body { background: var(--vinho); color: #fff; overflow: hidden; }
 /* espera */
 .tela { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .9rem; padding: 1rem; overflow-y: auto; }
 .tela h1 { font-size: 1.9rem; } .tela h2 { font-size: 1.4rem; } .tela p { font-size: 1.15rem; max-width: 26em; }
-.tela .boneco { height: 40vh; } .tela .boneco svg { height: 100%; }
+.tela .boneco { height: 40vh; } .tela .boneco .av { height: 100%; }
 .pontos { background: #6c0d28; border-radius: 1rem; padding: .3rem 1.1rem; font-size: 1.2rem; }
 .linha { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
 .falas button { background: #fff; color: var(--tinta); border-radius: 1rem 1rem 1rem .2rem; padding: .4rem .9rem; }
@@ -57,16 +57,16 @@ body { background: var(--vinho); color: #fff; overflow: hidden; }
 .rank { list-style: none; padding: 0; font-size: 1.15rem; }
 .luzes4 { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 .luzes4 button { border: 5px solid var(--tinta); border-radius: 2.4rem; } .luzes4 button:active { filter: brightness(1.35); box-shadow: 0 0 34px 6px #fff9; }
-canvas { flex: 1; min-height: 0; width: 100%; border: 4px solid var(--tinta); border-radius: 1.4rem; background: var(--noite); touch-action: none; }
+.jogo > canvas { flex: 1; min-height: 0; width: 100%; border: 4px solid var(--tinta); border-radius: 1.4rem; background: var(--noite); touch-action: none; }
 .votos { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: .6rem; align-content: start; }
-.votos button { background: #fff; color: var(--tinta); border: 4px solid var(--tinta); border-radius: 1.1rem; padding: .3rem; overflow: hidden; } .votos svg.av { height: 88px; margin: auto; overflow: hidden; }
+.votos button { background: #fff; color: var(--tinta); border: 4px solid var(--tinta); border-radius: 1.1rem; padding: .3rem; overflow: hidden; } .votos .av { height: 88px; margin: auto; overflow: hidden; }
 .votos button.sel { background: var(--ouro); } .votos button:disabled:not(.sel) { opacity: .45; }
 </style>
 </head>
 <body>
 <div id="queda" hidden>Reconectando com a festa…</div>
 <div id="app"><div class="tela"><h1>Entrando na festa…</h1><p>Se demorar, confira se a página da festa está aberta no computador.</p></div></div>
-<script src="avatar.js"></script><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script><script src="online-jogador.js"></script>
+<script src="avatar.js"></script><script src="three.min.js"></script><script src="avatar3d.js"></script><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script><script src="online-jogador.js"></script>
 <script>
 const app = document.getElementById('app'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const guarda = { ler: k => { try { return localStorage.getItem(k); } catch { return null; } }, por: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -124,7 +124,7 @@ function criador() {
   };
   pinta(true);
 }
-function pinta(topo) { $('#prev').innerHTML = AV.svg(av); guarda.por('festaAv', JSON.stringify(av)); opcoes(topo); }
+function pinta(topo) { const giro = $('#prev canvas')?.dataset.giro; $('#prev').innerHTML = AV.svg(av, { vivo: 1, gira: 1, giro }); guarda.por('festaAv', JSON.stringify(av)); opcoes(topo); }
 function opcoes(topo) {
   $$('[data-aba]').forEach((b, i) => b.setAttribute('aria-selected', i === aba));
   let h = '';
@@ -141,7 +141,7 @@ function opcoes(topo) {
 /* ---------- espera ---------- */
 const FALAS = ['Feliz Natal!', 'Cadê a ceia?', 'Vou ganhar!', 'Roubou!', 'É pavê?', 'Kkkkkk'];
 function espera(_, v) {
-  app.innerHTML = `<div class="tela"><h1>${v.s === 'jogando' ? 'Tem um jogo rolando' : 'Você está na festa, ' + esc(nome) + '!'}</h1><div class="boneco parado" id="eu">${AV.svg(av)}</div>
+  app.innerHTML = `<div class="tela"><h1>${v.s === 'jogando' ? 'Tem um jogo rolando' : 'Você está na festa, ' + esc(nome) + '!'}</h1><div class="boneco parado" id="eu">${AV.svg(av, { vivo: 1 })}</div>
     <div class="pontos" id="pt"></div><p>${v.s === 'jogando' ? 'Você entra no próximo!' : 'Espere o jogo começar aqui. Enquanto isso, mexa seu personagem:'}</p>
     <div class="linha"><button class="bt ouro" data-e="pula">Pular</button><button class="bt ouro" data-e="danca">Dançar</button><button class="bt ouro" data-e="gira">Girar</button></div>
     <div class="linha falas">${FALAS.map((f, i) => `<button data-f="${i}">${f}</button>`).join('')}</div>
@@ -157,7 +157,7 @@ const vibra = n => { try { navigator.vibrate && navigator.vibrate(n); } catch {}
 const tempo = s => `<div class="barra tempo"><i style="animation-duration:${+s}s"></i></div>`;
 const LUZES = ['#e0213d', '#ffc93c', '#1fae6d', '#2f7df0'];
 const TIPOS = {
-  aviso(g) { app.innerHTML = `<div class="tela ${g.conta ? 'conta' : ''}">${g.eu || g.av ? `<div class="boneco">${AV.svg(g.av || av, { pose: g.festa ? 'festa' : '' })}</div>` : ''}<h1>${esc(g.titulo)}</h1><p>${esc(g.texto || '')}</p>${g.rank ? `<ul class="rank">${g.rank.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`; if (g.vibra) vibra([80, 60, 160]); },
+  aviso(g) { app.innerHTML = `<div class="tela ${g.conta ? 'conta' : ''}">${g.eu || g.av ? `<div class="boneco">${AV.svg(g.av || av, { pose: g.festa ? 'festa' : '', vivo: 1 })}</div>` : ''}<h1>${esc(g.titulo)}</h1><p>${esc(g.texto || '')}</p>${g.rank ? `<ul class="rank">${g.rank.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`; if (g.vibra) vibra([80, 60, 160]); },
   corrida(g) {
     app.innerHTML = `<div class="jogo"><h2>Alterne os dois botões o mais rápido que puder!</h2><p id="pos"></p><div class="barra"><i id="anda" style="width:0"></i></div><div class="dois"><button data-l="0" class="vez">Pé esquerdo</button><button data-l="1">Pé direito</button></div></div>`;
     let n = 0, vez = 0, ult = 0; const bs = $$('[data-l]');

@@ -49,13 +49,13 @@ const JOGOS = {
     nome: 'Corrida até a ceia', ico: '🏃', cor: '#c41f3a', desc: 'Alterne os dois botões e chegue primeiro na mesa.', como: 'No celular, toque pé esquerdo, pé direito, esquerdo, direito… Quem alternar mais rápido chega primeiro.',
     joga(G) {
       const META = 90, n = {}, cheg = [], tempo = {}; let acaba = null, t0 = 0;
-      G.html(`${G.barra(45)}<div class="pistas">${G.P.map(i => `<div class="pista" data-c="${i}"><span class="nn">${esc(G.nome(i))}</span><div class="c">${AV.svg(G.av(i))}</div></div>`).join('')}</div>`);
+      G.html(`${G.barra(45)}<div class="pistas">${G.P.map(i => `<div class="pista" data-c="${i}"><span class="nn">${esc(G.nome(i))}</span><div class="c">${AV.svg(G.av(i), { pose: 'corre', vivo: 1 })}</div></div>`).join('')}</div>`);
       const pista = i => $$('.pista').find(e => e.dataset.c === i);
       const vista = i => cheg.includes(i) ? { tipo: 'aviso', k: 'chegou', eu: 1, festa: 1, titulo: `Chegou em ${cheg.indexOf(i) + 1}º!`, texto: 'Agora torça pelos outros.' } : { tipo: 'corrida', k: 'corrida', meta: META, pos: `Você está em ${1 + G.P.filter(x => (n[x] || 0) > (n[i] || 0)).length}º de ${G.P.length}` };
       const fim = () => G.fim(new Map(G.P.map(i => { const c = cheg.indexOf(i); return [i, c >= 0 ? (G.turno ? { v: 1e6 - tempo[i], t: (tempo[i] / 1000).toFixed(1).replace('.', ',') + ' s' } : { v: 10000 - c, t: 'chegou!' }) : { v: n[i] || 0, t: Math.round(100 * (n[i] || 0) / META) + '% do caminho' }]; })));
       G.recebe = (i, m) => {
-        if (!Number.isInteger(m.n) || cheg.includes(i)) return; n[i] = Math.max(n[i] || 0, Math.min(META, m.n)); const e = pista(i); $('.c', e).style.left = 100 * n[i] / META + '%';
-        if (n[i] >= META) { cheg.push(i); tempo[i] = performance.now() - t0; e.insertAdjacentHTML('beforeend', `<span class="lug">${cheg.length}º</span>`); $('.c', e).innerHTML = AV.svg(G.av(i), { pose: 'festa' }); G.som('certo'); G.mostra(vista); if (cheg.length === G.P.length) G.depois(1.5, fim); else if (!acaba && cheg.length >= Math.min(3, G.P.length - 1)) acaba = G.depois(8, fim); }
+        if (!Number.isInteger(m.n) || cheg.includes(i)) return; n[i] = Math.max(n[i] || 0, Math.min(META, m.n)); const e = pista(i); $('.c', e).style.left = 100 * n[i] / META + '%'; const cv = $('canvas', e); if (cv) cv.dataset.ate = performance.now() + 450;
+        if (n[i] >= META) { cheg.push(i); tempo[i] = performance.now() - t0; e.insertAdjacentHTML('beforeend', `<span class="lug">${cheg.length}º</span>`); $('.c', e).innerHTML = AV.svg(G.av(i), { pose: 'festa', vivo: 1 }); G.som('certo'); G.mostra(vista); if (cheg.length === G.P.length) G.depois(1.5, fim); else if (!acaba && cheg.length >= Math.min(3, G.P.length - 1)) acaba = G.depois(8, fim); }
       };
       t0 = performance.now(); G.som('vai'); G.mostra(vista); G.cada(.7, G.atualiza); G.depois(45, fim);
     }
@@ -137,7 +137,7 @@ const JOGOS = {
         G.meio(`<p>Frase ${r + 1} de ${Q.length}</p><h2>${esc(Q[r])}</h2>${G.barra(25)}<p id="qt">0 de ${G.P.length} votaram</p>`);
         const fim = () => {
           const c = G.P.map((_, k) => Object.values(v).filter(x => x === k).length), mx = Math.max(...c), top = c.map((x, k) => x === mx && mx > 0 ? k : -1).filter(k => k >= 0); G.P.forEach(i => { if (top.includes(v[i])) pts.set(i, pts.get(i) + 1); });
-          G.meio(top.length ? `<p>${esc(Q[r])}</p><div class="linha">${top.slice(0, 4).map(k => `<div><div class="grande">${AV.svg(G.av(G.P[k]), { pose: 'festa' })}</div><h2>${esc(G.nome(G.P[k]))}</h2></div>`).join('')}</div><p>${top.length > 1 ? 'Empate, com' : 'Com'} ${mx} voto(s)${top.length > 1 ? ' cada' : ''}!</p>` : '<h2>Ninguém votou!</h2>'); G.som('vitoria');
+          G.meio(top.length ? `<p>${esc(Q[r])}</p><div class="linha">${top.slice(0, 4).map(k => `<div><div class="grande">${AV.svg(G.av(G.P[k]), { pose: 'festa', vivo: 1 })}</div><h2>${esc(G.nome(G.P[k]))}</h2></div>`).join('')}</div><p>${top.length > 1 ? 'Empate, com' : 'Com'} ${mx} voto(s)${top.length > 1 ? ' cada' : ''}!</p>` : '<h2>Ninguém votou!</h2>'); G.som('vitoria');
           G.mostra(i => ({ tipo: 'aviso', k: 'vr' + r, av: top.length ? G.av(G.P[top[0]]) : null, titulo: top.includes(G.P.indexOf(i)) ? 'A família escolheu você!' : top.includes(v[i]) ? 'Votou com a maioria!' : 'Você pensou diferente', texto: (top.length ? `Mais votado: ${top.slice(0, 4).map(k => G.nome(G.P[k])).join(', ')}. ` : 'Ninguém votou. ') + (top.includes(v[i]) ? '+1 acerto' : 'Sem ponto nesta rodada.') })); G.depois(6, rodada);
         };
         G.recebe = (i, m) => { if (!aberta || m.r !== r || i in v || !(Number.isInteger(m.a) && G.P[m.a])) return; v[i] = m.a; $('#qt').textContent = `${Object.keys(v).length} de ${G.P.length} votaram`; if (Object.keys(v).length === G.P.length) { aberta = false; G.cancela(t); G.depois(.6, fim); } };

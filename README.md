@@ -14,6 +14,10 @@ Deixe a página do computador aberta durante a festa: é ela que guarda os ponto
 
 Em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`.
 
+## Personagens 3D
+
+`avatar3d.js` monta os personagens em 3D com [Three.js](https://threejs.org) (licença MIT), incluído em `three.min.js`. Em aparelhos sem suporte a 3D, aparecem os desenhos 2D de `avatar.js`.
+
 ## Personalizar
 
 As perguntas, frases e desafios ficam no começo de `jogos.js`.
