@@ -21,8 +21,7 @@ button:disabled { cursor: default; opacity: .5; }
 @keyframes lz { 0%, 66% { filter: none; } 67%, 100% { filter: brightness(.55); } }
 .parado .corpo { transform-origin: 100px 308px; animation: respira 2.4s ease-in-out infinite; }
 @keyframes respira { 50% { transform: scale(1.02, .975); } }
-.pula .av { animation: pula .55s ease-out 3; }
-@keyframes pula { 0%, 100% { transform: translateY(0) scale(1.05, .93); } 45% { transform: translateY(-26%) scale(.97, 1.05); } }
+.pula { position: relative; } .pula::after { content: ''; position: absolute; left: 50%; bottom: 1%; height: 5%; aspect-ratio: 5; transform: translateX(-50%); border-radius: 50%; background: #0004; z-index: -1; }
 .danca svg.av { transform-origin: 50% 96%; animation: danca .5s ease-in-out 6 alternate; }
 @keyframes danca { from { transform: rotate(-11deg) translateX(-5%); } to { transform: rotate(11deg) translateX(5%); } }
 .gira svg.av { animation: gira .7s linear 2; }

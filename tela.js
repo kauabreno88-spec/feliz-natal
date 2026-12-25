@@ -47,6 +47,7 @@ function recebe(d) {
   }
   if (!S.j[i]) return manda([i]);
   if (m.t === 'gesto' && ['pula', 'danca', 'gira'].includes(m.e)) return gesto(i, m.e);
+  if (m.t === 'anda') return guia(i, +m.x, +m.y);
   if (m.t === 'fala' && typeof m.x === 'string') return comentario(i, m.x);
   if (m.t === 'fala' && FALAS[m.f]) return fala(i, FALAS[m.f]);
   if (m.t === 'jogo' && jogo && jogo.P.includes(i) && jogo.recebe) jogo.recebe(i, m);
@@ -54,14 +55,16 @@ function recebe(d) {
 const FALAS = ['Feliz Natal!', 'Cadê a ceia?', 'Vou ganhar!', 'Roubou!', 'É pavê?', 'Kkkkkk'];
 const boneco = i => $$('[data-p]', palco).find(e => e.dataset.p === i);
 let nGesto = 0;
-function gesto(i, e) { const b = boneco(i)?.querySelector('.bon'); if (!b) return; clearTimeout(b.tGesto); b.dataset.gesto = ++nGesto; b.classList.remove('pula', 'danca', 'gira', 'parado'); void b.offsetWidth; b.classList.add(e); b.tGesto = setTimeout(() => { b.classList.remove(e); b.classList.add('parado'); }, 3000); }
+function gesto(i, e) { const b = boneco(i)?.querySelector('.bon'); if (!b) return; clearTimeout(b.tGesto); b.dataset.gesto = ++nGesto; b.classList.remove('pula', 'danca', 'gira', 'parado'); void b.offsetWidth; b.classList.add(e); if (e === 'pula') pulo(b); b.tGesto = setTimeout(() => { b.classList.remove(e); b.classList.add('parado'); }, e === 'pula' ? TEMPO_PULO : 3000); }
 function fala(i, t) {
   const b = boneco(i); if (!b) return; b.querySelector('.balao')?.remove();
   const s = document.createElement('div'); s.className = 'balao'; s.textContent = t; b.append(s);
-  const r = s.getBoundingClientRect(), p = palco.getBoundingClientRect(), k = b.closest('.sala') ? 1 / (+b.style.scale || 1) : 1; // não deixa o balão sair da tela
-  const esq = b.closest('.sala') ? b.parentNode.getBoundingClientRect().left : p.left, f = r.left < esq ? esq - r.left : r.right > p.right - 8 ? p.right - 8 - r.right : 0;
+  prende(b, s); setTimeout(() => s.remove(), 3000 + t.length * 70);
+}
+function prende(b, s) { // não deixa o balão sair da tela
+  s.style.translate = ''; const r = s.getBoundingClientRect(), p = palco.getBoundingClientRect(), naSala = b.closest('.sala'), k = naSala ? 1 / (+b.style.scale || 1) : 1;
+  const esq = naSala ? b.parentNode.getBoundingClientRect().left : p.left, f = r.left < esq ? esq - r.left : r.right > p.right - 8 ? p.right - 8 - r.right : 0;
   if (f) s.style.translate = f * k + 'px';
-  setTimeout(() => s.remove(), 3000 + t.length * 70);
 }
 const ultFala = new Map();
 function comentario(i, x) { // texto livre: uma linha, até 60 letras, no máximo um por segundo
@@ -115,11 +118,22 @@ function poe(e, a) {
   e.style.translate = `${a.x * Math.max(0, area.W - area.w)}px ${-a.y * area.H * .27}px`; e.style.scale = 1 - a.y * .25;
   e.style.zIndex = $('.balao', e) ? 200 : 100 - Math.round(a.y * 90);
 }
+// O celular guia o personagem: x e y de -1 a 1 (y positivo vai para o fundo). Solto por 20 s, volta a passear sozinho.
+function guia(i, x, y) {
+  const a = andar.get(i); if (!a || !Number.isFinite(x) || !Number.isFinite(y)) return;
+  const f = Math.max(1, Math.hypot(x, y)), t = performance.now(); a.vx = x / f; a.vy = y / f; a.vale = t + 1200; a.ate = t + 20000; a.guiado = true;
+}
 let antes = 0;
 function passeia(t) {
   requestAnimationFrame(passeia); const dt = Math.min(.1, (t - antes) / 1000); antes = t; if (tela !== 'sala') return;
   $$('.turma.sala .pes', palco).forEach(e => {
     const i = e.dataset.p, a = andar.get(i), b = $('.bon', e); if (!a) return;
+    if (a.guiado && t > a.ate) { a.guiado = false; [a.ax, a.ay] = destino(i); }
+    if (a.guiado) { // a pessoa está no comando
+      const vai = on.has(i) && t < a.vale && (a.vx || a.vy), v = area.h * .75 * dt, lim = n => Math.max(0, Math.min(1, n));
+      if (vai) { a.x = lim(a.x + a.vx * v / Math.max(1, area.W - area.w)); a.y = lim(a.y + a.vy * v * .7 / (area.H * .27)); if (Math.abs(a.vx) > .1) b.dataset.dir = a.vx < 0 ? -1 : 1; }
+      a.ax = a.x; a.ay = a.y; b.classList.toggle('anda', !!vai); poe(e, a); const s = $('.balao', e); if (vai && s) prende(e, s); return;
+    }
     const dx = (a.ax - a.x) * Math.max(1, area.W - area.w), dy = (a.ay - a.y) * area.H * .27, d = Math.hypot(dx, dy);
     const ocupado = !on.has(i) || $('.balao', e) || b.matches('.pula, .danca, .gira'), anda = !ocupado && t > a.ate && d > 2;
     if (anda) { const p = Math.min(1, area.h * .3 * dt / d); a.x += (a.ax - a.x) * p; a.y += (a.ay - a.y) * p; b.dataset.dir = dx < 0 ? -1 : 1; }

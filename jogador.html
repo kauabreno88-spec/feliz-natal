@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8e1536">
 <title>Festa de Natal</title>
-<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="base.css?v=5">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Chango&display=swap" media="print" onload="this.media='all'">
 <style>
 body { background: var(--vinho); color: #fff; overflow: hidden; }
@@ -34,7 +34,11 @@ body { background: var(--vinho); color: #fff; overflow: hidden; }
 .tela h1 { font-size: 1.9rem; } .tela h2 { font-size: 1.4rem; } .tela p { font-size: 1.15rem; max-width: 26em; }
 .tela .boneco { height: 40vh; } .tela .boneco .av { height: 100%; }
 .pontos { background: #6c0d28; border-radius: 1rem; padding: .3rem 1.1rem; font-size: 1.2rem; }
-.tela::before, .tela::after { content: ''; margin: auto; } .tela > * { flex-shrink: 0; } .tela #eu { height: 27vh; }
+.tela::before, .tela::after { content: ''; margin: auto; } .tela > * { flex-shrink: 0; } .tela #eu { height: 25vh; z-index: 1; }
+.controle { display: flex; align-items: center; justify-content: center; gap: 1.6rem; } .acoes { display: flex; flex-direction: column; gap: .7rem; } .guia { display: grid; justify-items: center; gap: .3rem; font-weight: 700; }
+#guia { position: relative; width: 9.5rem; height: 9.5rem; border-radius: 50%; background: #6c0d28; border: 4px solid var(--tinta); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+#guia i { position: absolute; font-style: normal; font-size: 1rem; line-height: 1; opacity: .75; pointer-events: none; font-variant-emoji: text; } #guia i:nth-child(1) { top: .5rem; left: calc(50% - .5rem); } #guia i:nth-child(2) { right: .5rem; top: calc(50% - .5rem); } #guia i:nth-child(3) { bottom: .5rem; left: calc(50% - .5rem); } #guia i:nth-child(4) { left: .5rem; top: calc(50% - .5rem); }
+#guia b { position: absolute; left: calc(50% - 1.8rem); top: calc(50% - 1.8rem); width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--ouro); border: 3px solid var(--tinta); pointer-events: none; }
 .linha { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
 .comenta { display: flex; gap: .5rem; width: 100%; max-width: 26rem; } .comenta input { flex: 1; min-width: 0; font-size: 1.1rem; font-weight: 700; padding: .45em .8em; border: 3px solid var(--tinta); border-radius: 1em; background: #fff; color: var(--tinta); }
 .falas button { background: #fff; color: var(--tinta); border-radius: 1rem 1rem 1rem .2rem; padding: .4rem .9rem; }
@@ -68,7 +72,7 @@ body { background: var(--vinho); color: #fff; overflow: hidden; }
 <body>
 <div id="queda" hidden>Reconectando com a festa…</div>
 <div id="app"><div class="tela"><h1>Entrando na festa…</h1><p>Se demorar, confira se a página da festa está aberta no computador.</p></div></div>
-<script src="avatar.js"></script><script src="three.min.js"></script><script src="avatar3d.js?v=3"></script><script src="peerjs.min.js"></script><script src="mqtt.min.js"></script><script src="rele.js?v=2"></script><script src="online-jogador.js?v=2"></script>
+<script src="avatar.js"></script><script src="three.min.js"></script><script src="avatar3d.js?v=5"></script><script src="gestos.js?v=5"></script><script src="peerjs.min.js"></script><script src="mqtt.min.js"></script><script src="rele.js?v=2"></script><script src="online-jogador.js?v=2"></script>
 <script>
 const app = document.getElementById('app'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const guarda = { ler: k => { try { return localStorage.getItem(k); } catch { return null; } }, por: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -144,17 +148,35 @@ function opcoes(topo) {
 /* ---------- espera ---------- */
 const FALAS = ['Feliz Natal!', 'Cadê a ceia?', 'Vou ganhar!', 'Roubou!', 'É pavê?', 'Kkkkkk'];
 function espera(_, v) {
-  app.innerHTML = `<div class="tela"><h1>${v.s === 'jogando' ? 'Tem um jogo rolando' : 'Você está na festa, ' + esc(nome) + '!'}</h1><div class="boneco parado" id="eu">${AV.svg(av, { vivo: 1 })}</div>
-    <div class="pontos" id="pt"></div><p>${v.s === 'jogando' ? 'Você entra no próximo!' : 'Espere o jogo começar aqui. Enquanto isso, mexa seu personagem:'}</p>
-    <div class="linha"><button class="bt ouro" data-e="pula">Pular</button><button class="bt ouro" data-e="danca">Dançar</button><button class="bt ouro" data-e="gira">Girar</button></div>
+  app.innerHTML = `<div class="tela"><h1>${v.s === 'jogando' ? 'Tem um jogo rolando' : 'Oi, ' + esc(nome) + '!'}</h1><div class="boneco parado" id="eu">${AV.svg(av, { vivo: 1 })}</div>
+    <div class="pontos" id="pt"></div>${v.s === 'jogando' ? '<p>Você entra no próximo!</p>' : ''}
+    <form class="comenta" id="comenta"><input id="texto" maxlength="60" placeholder="Digite seu texto" aria-label="Seu texto" autocomplete="off" enterkeyhint="send"><button class="bt verde">Enviar</button></form>
+    <div class="controle">${v.s === 'jogando' ? '' : '<div class="guia"><div id="guia" role="application" tabindex="0" aria-label="Controle para andar: arraste ou use as setas do teclado"><i>▲</i><i>▶</i><i>▼</i><i>◀</i><b></b></div><span>Arraste para andar</span></div>'}
+      <div class="acoes"><button class="bt ouro" data-e="pula">Pular</button><button class="bt ouro" data-e="danca">Dançar</button><button class="bt ouro" data-e="gira">Girar</button></div></div>
     <div class="linha falas">${FALAS.map((f, i) => `<button data-f="${i}">${f}</button>`).join('')}</div>
-    <form class="comenta" id="comenta"><input id="texto" maxlength="60" placeholder="Escreva um comentário" aria-label="Seu comentário" autocomplete="off" enterkeyhint="send"><button class="bt verde">Enviar</button></form>
     <button class="bt claro" id="muda">Mudar personagem</button></div>`;
-  $$('[data-e]').forEach(b => b.onclick = () => { envia({ t: 'gesto', e: b.dataset.e }); const u = $('#eu'); u.dataset.gesto = Date.now(); u.className = 'boneco'; void u.offsetWidth; u.className = 'boneco ' + b.dataset.e; });
+  $$('[data-e]').forEach(b => b.onclick = () => { envia({ t: 'gesto', e: b.dataset.e }); const u = $('#eu'); u.dataset.gesto = Date.now(); u.className = 'boneco'; void u.offsetWidth; u.className = 'boneco ' + b.dataset.e; if (b.dataset.e === 'pula') pulo(u); clearTimeout(u.tGesto); u.tGesto = setTimeout(() => { u.className = 'boneco parado'; }, b.dataset.e === 'pula' ? TEMPO_PULO : 3000); });
+  if ($('#guia')) guia();
   $$('[data-f]').forEach(b => b.onclick = () => envia({ t: 'fala', f: +b.dataset.f }));
   let ult = 0;
   $('#comenta').onsubmit = e => { e.preventDefault(); const c = $('#texto'), x = c.value.trim(); if (!x || Date.now() - ult < 1100) return; ult = Date.now(); envia({ t: 'fala', x }); c.value = ''; };
   $('#muda').onclick = () => { editando = true; mostra(); };
+}
+
+// Controle de andar: arrastar a bolinha (ou setas do teclado). Repete enquanto segura; a tela para sozinha se a conexão cair.
+function guia() {
+  const g = $('#guia'), bola = $('b', g), eu = $('#eu'), teclas = new Set(); let x = 0, y = 0, dedo = null, ult = 0, dito = '0,0';
+  const diz = () => { const k = x.toFixed(1) + ',' + y.toFixed(1), t = Date.now(); if (k === dito ? !(x || y) || t - ult < 400 : (x || y) && t - ult < 120) return; dito = k; ult = t; envia({ t: 'anda', x: +x.toFixed(2), y: +y.toFixed(2) }); };
+  const poe = (nx, ny) => { x = nx; y = ny; bola.style.transform = `translate(${x * 2.3}rem, ${-y * 2.3}rem)`; eu.classList.toggle('anda', !!(x || y)); if (Math.abs(x) > .1) eu.dataset.dir = x < 0 ? -1 : 1; diz(); };
+  const mede = e => { const r = g.getBoundingClientRect(); let a = (e.clientX - r.left - r.width / 2) / (r.width * .36), b = -(e.clientY - r.top - r.height / 2) / (r.height * .36); const d = Math.hypot(a, b); if (d < .2) a = b = 0; else if (d > 1) { a /= d; b /= d; } poe(a, b); };
+  g.onpointerdown = e => { e.preventDefault(); dedo = e.pointerId; try { g.setPointerCapture(dedo); } catch {} mede(e); };
+  g.onpointermove = e => { if (e.pointerId === dedo) mede(e); };
+  const solta = () => { dedo = null; teclas.clear(); poe(0, 0); };
+  g.onpointerup = g.onpointercancel = g.onlostpointercapture = e => { if (e.pointerId === dedo) solta(); }; g.onblur = () => { if (dedo === null) solta(); };
+  const T = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  const tecla = e => { if (!T[e.key]) return; e.preventDefault(); e.type === 'keydown' ? teclas.add(e.key) : teclas.delete(e.key); let a = 0, b = 0; teclas.forEach(k => { a += T[k][0]; b += T[k][1]; }); const d = Math.hypot(a, b) || 1; poe(a / d, b / d); };
+  g.onkeydown = g.onkeyup = tecla;
+  const t = setInterval(diz, 100); limpa = () => { clearInterval(t); if (x || y) envia({ t: 'anda', x: 0, y: 0 }); };
 }
 
 /* ---------- jogos ---------- */

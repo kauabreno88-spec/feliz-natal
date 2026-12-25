@@ -377,7 +377,7 @@
   /* ---------- poses e movimento ---------- */
   function posa(b, pose, t, vivo) { // t em segundos
     const s = vivo ? Math.sin(t * 2.4) : 0, braco = (m, z, x, cz, cx) => { m.o.rotation.set(x, 0, m.s * z); m.cot.rotation.set(cx, 0, m.s * cz); }, perna = (m, x, j, z = 0) => { m.q.rotation.set(x, 0, z); m.j.rotation.x = j; m.p.rotation.x = 0; };
-    b.raiz.position.set(0, 0, 0); b.raiz.rotation.set(0, vivo ? .12 + .2 * Math.sin(t * .8) : .3, 0); b.raiz.scale.set(1 - s * .006, 1 + s * .012, 1 - s * .006); b.gc.rotation.set(0, vivo ? .12 * Math.sin(t * .55 + 1) : 0, s * .025); b.gc.position.y = b.CY; b.chao.position.y = .4;
+    b.raiz.position.set(0, 0, 0); b.raiz.rotation.set(0, vivo ? .12 + .2 * Math.sin(t * .8) : .3, 0); b.raiz.scale.set(1 - s * .006, 1 + s * .012, 1 - s * .006); b.gc.rotation.set(0, vivo ? .12 * Math.sin(t * .55 + 1) : 0, s * .025); b.gc.position.y = b.CY; b.chao.position.y = .4; b.chao.visible = pose !== 'pula';
     braco(b.bE, b.aberto + .05 * s, -.1, -.1, -.35); braco(b.bD, b.aberto + .05 * s, -.2, -.08, -.75); perna(b.pE, 0, 0, -.03); perna(b.pD, 0, 0, .03);
     if (pose === 'festa') { const o = vivo ? Math.sin(t * 7) * .16 : 0; braco(b.bE, 2.45 + o, 0, .25, 0); braco(b.bD, 2.45 - o, 0, .25, 0); if (vivo) { b.raiz.position.y = Math.abs(Math.sin(t * 5)) * 5; b.chao.position.y = .4 - b.raiz.position.y; } b.gc.rotation.z = o * .4; }
     if (pose === 'anda') { const c = Math.sin(t * 7), d = Math.cos(t * 7); b.raiz.rotation.set(.03, 0, c * .03); b.raiz.position.y = Math.abs(d) * 3; b.chao.position.y = .4 - b.raiz.position.y; perna(b.pE, c * .5, .1 + .4 * Math.max(0, -d)); perna(b.pD, -c * .5, .1 + .4 * Math.max(0, d)); braco(b.bE, b.aberto, -c * .5, 0, -.35); braco(b.bD, b.aberto, c * .5, 0, -.35); }
@@ -385,7 +385,7 @@
     if (pose === 'lado') b.raiz.rotation.y = .8;
     if (pose === 'danca') { const c = Math.sin(t * 8), d = Math.sin(t * 16); b.raiz.rotation.set(0, c * .45, c * .07); b.raiz.position.set(c * 7, Math.abs(c) * 4, 0); b.chao.position.y = .4 - b.raiz.position.y; b.gc.rotation.z = -c * .2; braco(b.bE, 1.5 + c * .9, 0, .7, -.3); braco(b.bD, 1.5 - c * .9, 0, .7, -.3); perna(b.pE, Math.max(0, c) * -.5, Math.max(0, c) * .7, -.1); perna(b.pD, Math.max(0, -c) * -.5, Math.max(0, -c) * .7, .1); b.gc.position.y = b.CY + d * 1.2; }
     if (pose === 'gira') { const k = suave(Math.min(1, t / 1.4)); b.raiz.rotation.y = .12 + k * 4 * PI; braco(b.bE, 1.35, 0, 0, 0); braco(b.bD, 1.35, 0, 0, 0); if (k === 1) braco(b.bD, b.aberto, -.2, 0, -.7), braco(b.bE, b.aberto, -.1, 0, -.35); }
-    if (pose === 'pula') { braco(b.bE, 2.5, 0, .2, 0); braco(b.bD, 2.5, 0, .2, 0); perna(b.pE, -.35, .6, -.1); perna(b.pD, -.35, .6, .1); if (t > 1.65) posa(b, '', t, vivo); }
+    if (pose === 'pula') { braco(b.bE, 2.5, 0, .2, 0); braco(b.bD, 2.5, 0, .2, 0); perna(b.pE, -.35, .6, -.1); perna(b.pD, -.35, .6, .1); if (t > 1.85) posa(b, '', t, vivo); }
     const pisca = vivo && b.fecha && (t + b.fase) % 3.7 < .13; b.olhos.scale.y = pisca ? .12 : 1;
     // o objeto da mão fica em pé, qualquer que seja a pose do braço
     b.item.quaternion.copy(b.bD.o.quaternion).multiply(b.bD.cot.quaternion).invert(); b.item.rotateZ(b.itemZ); 
