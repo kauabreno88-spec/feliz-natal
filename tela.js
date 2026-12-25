@@ -47,6 +47,7 @@ function recebe(d) {
   }
   if (!S.j[i]) return manda([i]);
   if (m.t === 'gesto' && ['pula', 'danca', 'gira'].includes(m.e)) return gesto(i, m.e);
+  if (m.t === 'fala' && typeof m.x === 'string') return comentario(i, m.x);
   if (m.t === 'fala' && FALAS[m.f]) return fala(i, FALAS[m.f]);
   if (m.t === 'jogo' && jogo && jogo.P.includes(i) && jogo.recebe) jogo.recebe(i, m);
 }
@@ -54,7 +55,18 @@ const FALAS = ['Feliz Natal!', 'Cadê a ceia?', 'Vou ganhar!', 'Roubou!', 'É pa
 const boneco = i => $$('[data-p]', palco).find(e => e.dataset.p === i);
 let nGesto = 0;
 function gesto(i, e) { const b = boneco(i)?.querySelector('.bon'); if (!b) return; clearTimeout(b.tGesto); b.dataset.gesto = ++nGesto; b.classList.remove('pula', 'danca', 'gira', 'parado'); void b.offsetWidth; b.classList.add(e); b.tGesto = setTimeout(() => { b.classList.remove(e); b.classList.add('parado'); }, 3000); }
-function fala(i, t) { const b = boneco(i); if (!b) return; b.querySelector('.balao')?.remove(); const s = document.createElement('div'); s.className = 'balao'; s.textContent = t; b.append(s); setTimeout(() => s.remove(), 3000); }
+function fala(i, t) {
+  const b = boneco(i); if (!b) return; b.querySelector('.balao')?.remove();
+  const s = document.createElement('div'); s.className = 'balao'; s.textContent = t; b.append(s);
+  const r = s.getBoundingClientRect(), p = palco.getBoundingClientRect(), k = b.closest('.sala') ? 1 / (+b.style.scale || 1) : 1; // não deixa o balão sair da tela
+  const esq = b.closest('.sala') ? b.parentNode.getBoundingClientRect().left : p.left, f = r.left < esq ? esq - r.left : r.right > p.right - 8 ? p.right - 8 - r.right : 0;
+  if (f) s.style.translate = f * k + 'px';
+  setTimeout(() => s.remove(), 3000 + t.length * 70);
+}
+const ultFala = new Map();
+function comentario(i, x) { // texto livre: uma linha, até 60 letras, no máximo um por segundo
+  const t = x.replace(/\s+/g, ' ').trim().slice(0, 60), a = Date.now(); if (!t || a - (ultFala.get(i) || 0) < 1000) return; ultFala.set(i, a); fala(i, t);
+}
 
 /* ---------- telas ---------- */
 function ir(t) { if (jogo) { jogo.para(); jogo = null; } tela = t; palco.innerHTML = ''; desenha(); manda(); if (t === 'podio' && ids().length) { confete(); som('vitoria'); } }
@@ -81,11 +93,41 @@ palco.addEventListener('click', async e => {
   if (!e.target.closest('#copia')) return;
   try { await navigator.clipboard.writeText(url); avisa('Link copiado! Agora é só colar na conversa.'); } catch { prompt('Copie o link da festa:', url); }
 });
-function arruma(T, n) { // maior tamanho em que todo mundo cabe
-  if (!n) return; const W = T.clientWidth, H = T.clientHeight; let best = [0, 1];
-  for (let f = 1; f <= 5; f++) { const col = Math.ceil(n / f), h = Math.min(H / f, W / col / .62, H * .72); if (h > best[0]) best = [h, col]; }
-  $$('.pes', T).forEach(e => { e.style.height = best[0] + 'px'; e.style.width = Math.min(Math.floor(W / best[1]) - 1, best[0] * .75) + 'px'; $('.no', e).style.fontSize = Math.max(11, Math.min(26, best[0] * .075)) + 'px'; });
+/* ---------- passeio: na sala, cada personagem anda sozinho pelo cenário ---------- */
+const andar = new Map(); // pessoa -> { x, y (0 a 1; y maior é mais ao fundo), ax, ay (destino), ate (parado até) }
+const area = { W: 0, H: 0, h: 0, w: 0 };
+function arruma(T, n) {
+  if (!n) return; const W = T.clientWidth, H = T.clientHeight, h = Math.min(H * Math.max(.25, Math.min(.55, .95 / Math.sqrt(n))), W / 1.3);
+  Object.assign(area, { W, H, h, w: h * .62 });
+  $$('.pes', T).forEach(e => {
+    e.style.height = h + 'px'; e.style.width = area.w + 'px'; $('.no', e).style.fontSize = Math.max(12, Math.min(26, h * .075)) + 'px';
+    const i = e.dataset.p; if (!andar.has(i)) { const [x, y] = destino(i); const [ax, ay] = destino(i); andar.set(i, { x, y, ax, ay, ate: performance.now() + 900 }); }
+    poe(e, andar.get(i));
+  });
+  for (const i of andar.keys()) if (!S.j[i]) andar.delete(i);
 }
+function destino(i) { // de alguns lugares sorteados, o mais longe dos outros
+  let m = null, md = -1; const o = [...andar].filter(([k]) => k !== i).map(([, a]) => a);
+  for (let k = 0; k < 6; k++) { const x = Math.random(), y = Math.random(), d = Math.min(9, ...o.map(a => Math.hypot(a.ax - x, (a.ay - y) * .5))); if (d > md) { md = d; m = [x, y]; } }
+  return m;
+}
+function poe(e, a) {
+  e.style.translate = `${a.x * Math.max(0, area.W - area.w)}px ${-a.y * area.H * .27}px`; e.style.scale = 1 - a.y * .25;
+  e.style.zIndex = $('.balao', e) ? 200 : 100 - Math.round(a.y * 90);
+}
+let antes = 0;
+function passeia(t) {
+  requestAnimationFrame(passeia); const dt = Math.min(.1, (t - antes) / 1000); antes = t; if (tela !== 'sala') return;
+  $$('.turma.sala .pes', palco).forEach(e => {
+    const i = e.dataset.p, a = andar.get(i), b = $('.bon', e); if (!a) return;
+    const dx = (a.ax - a.x) * Math.max(1, area.W - area.w), dy = (a.ay - a.y) * area.H * .27, d = Math.hypot(dx, dy);
+    const ocupado = !on.has(i) || $('.balao', e) || b.matches('.pula, .danca, .gira'), anda = !ocupado && t > a.ate && d > 2;
+    if (anda) { const p = Math.min(1, area.h * .3 * dt / d); a.x += (a.ax - a.x) * p; a.y += (a.ay - a.y) * p; b.dataset.dir = dx < 0 ? -1 : 1; }
+    else if (!ocupado && t > a.ate) { [a.ax, a.ay] = destino(i); a.ate = t + 400 + Math.random() * 1200; } // chegou: descansa e escolhe outro lugar
+    b.classList.toggle('anda', !!anda); poe(e, a);
+  });
+}
+requestAnimationFrame(passeia);
 addEventListener('resize', () => { if (tela === 'sala') sala(); });
 function podio() {
   const O = ordem(), pes = i => `<div class="pes ${on.has(i) ? '' : 'off'}" data-p="${i}"><div class="bon parado">${AV.svg(S.j[i].av, { vivo: 1 })}</div><div class="no">${esc(S.j[i].nome)}</div></div>`;

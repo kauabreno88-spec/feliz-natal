@@ -380,6 +380,7 @@
     b.raiz.position.set(0, 0, 0); b.raiz.rotation.set(0, vivo ? .12 + .2 * Math.sin(t * .8) : .3, 0); b.raiz.scale.set(1 - s * .006, 1 + s * .012, 1 - s * .006); b.gc.rotation.set(0, vivo ? .12 * Math.sin(t * .55 + 1) : 0, s * .025); b.gc.position.y = b.CY; b.chao.position.y = .4;
     braco(b.bE, b.aberto + .05 * s, -.1, -.1, -.35); braco(b.bD, b.aberto + .05 * s, -.2, -.08, -.75); perna(b.pE, 0, 0, -.03); perna(b.pD, 0, 0, .03);
     if (pose === 'festa') { const o = vivo ? Math.sin(t * 7) * .16 : 0; braco(b.bE, 2.45 + o, 0, .25, 0); braco(b.bD, 2.45 - o, 0, .25, 0); if (vivo) { b.raiz.position.y = Math.abs(Math.sin(t * 5)) * 5; b.chao.position.y = .4 - b.raiz.position.y; } b.gc.rotation.z = o * .4; }
+    if (pose === 'anda') { const c = Math.sin(t * 7), d = Math.cos(t * 7); b.raiz.rotation.set(.03, 0, c * .03); b.raiz.position.y = Math.abs(d) * 3; b.chao.position.y = .4 - b.raiz.position.y; perna(b.pE, c * .5, .1 + .4 * Math.max(0, -d)); perna(b.pD, -c * .5, .1 + .4 * Math.max(0, d)); braco(b.bE, b.aberto, -c * .5, 0, -.35); braco(b.bD, b.aberto, c * .5, 0, -.35); }
     if (pose === 'corre') { const c = Math.sin(t * 15), d = Math.cos(t * 15); b.raiz.rotation.set(.1, 1.05, 0); b.raiz.position.y = Math.abs(d) * 5; b.chao.position.y = .4 - b.raiz.position.y; perna(b.pE, c * .85, .35 + .55 * Math.max(0, -d)); perna(b.pD, -c * .85, .35 + .55 * Math.max(0, d)); braco(b.bE, b.aberto * .8, -c * .9, 0, -1.2); braco(b.bD, b.aberto * .8, c * .9, 0, -1.2); }
     if (pose === 'lado') b.raiz.rotation.y = .8;
     if (pose === 'danca') { const c = Math.sin(t * 8), d = Math.sin(t * 16); b.raiz.rotation.set(0, c * .45, c * .07); b.raiz.position.set(c * 7, Math.abs(c) * 4, 0); b.chao.position.y = .4 - b.raiz.position.y; b.gc.rotation.z = -c * .2; braco(b.bE, 1.5 + c * .9, 0, .7, -.3); braco(b.bD, 1.5 - c * .9, 0, .7, -.3); perna(b.pE, Math.max(0, c) * -.5, Math.max(0, c) * .7, -.1); perna(b.pD, Math.max(0, -c) * -.5, Math.max(0, -c) * .7, .1); b.gc.position.y = b.CY + d * 1.2; }
@@ -429,12 +430,12 @@
     requestAnimationFrame(quadroNovo); const ini = performance.now(), t = agora / 1000;
     vivos.forEach((_, c) => { if (!c.isConnected) vivos.delete(c); }); const V2 = [...vivos.keys()];
     for (let i = 0; i < V2.length; i++) { // com muita gente, reveza para não travar
-      if (i && performance.now() - ini > 11) break; const c = V2[vez++ % V2.length], v = vivos.get(c), caixa2 = c.closest('.pula, .danca, .gira'), g = caixa2 ? ['pula', 'danca', 'gira'].find(x => caixa2.classList.contains(x)) : '';
+      if (i && performance.now() - ini > 11) break; const c = V2[vez++ % V2.length], v = vivos.get(c), caixa2 = c.closest('.pula, .danca, .gira'), g = caixa2 ? ['pula', 'danca', 'gira'].find(x => caixa2.classList.contains(x)) : c.closest('.anda') ? 'anda' : '';
       const n = caixa2?.dataset.gesto || '';
       if (g !== v.g || n !== v.n) { if (!g && parado.matches) fila.add(c); v.g = g; v.n = n; v.t0 = t; } // n muda a cada toque: repetir o gesto recomeça a animação
       if (!c.clientHeight || (parado.matches && !g)) continue; // com "reduzir movimento", só se mexe quando a pessoa pede
       const { av, corte } = c.dataset; let pose = c.dataset.pose; if (pose === 'corre' && !(+c.dataset.ate > agora)) pose = 'lado';
-      const [W, H] = desenha(av, corte, g || pose, alturaDe(c, corte), g ? t - v.t0 : t, true, +c.dataset.giro || 0); copia(c, W, H);
+      const [W, H] = desenha(av, corte, g || pose, alturaDe(c, corte), g ? t - v.t0 : t, true, (+c.dataset.giro || 0) + (g === 'anda' ? .95 * (+c.closest('.anda').dataset.dir || 1) : 0)); copia(c, W, H);
     }
     const ini2 = performance.now(); for (const c of fila) { fila.delete(c); if (c.isConnected) poeFoto(c); if (performance.now() - ini2 > 9) break; } // sempre ao menos uma miniatura
   }
