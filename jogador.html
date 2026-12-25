@@ -165,7 +165,7 @@ function espera(_, v) {
 
 // Controle de andar: arrastar a bolinha (ou setas do teclado). Repete enquanto segura; a tela para sozinha se a conexão cair.
 function guia() {
-  const g = $('#guia'), bola = $('b', g), eu = $('#eu'), teclas = new Set(); let x = 0, y = 0, dedo = null, ult = 0, dito = '0,0';
+  const g = $('#guia'), bola = $('b', g), eu = $('#eu'), teclas = new Set(); let x = 0, y = 0, dedo = null, ult = 0, dito = '0.0,0.0';
   const diz = () => { const k = x.toFixed(1) + ',' + y.toFixed(1), t = Date.now(); if (k === dito ? !(x || y) || t - ult < 400 : (x || y) && t - ult < 120) return; dito = k; ult = t; envia({ t: 'anda', x: +x.toFixed(2), y: +y.toFixed(2) }); };
   const poe = (nx, ny) => { x = nx; y = ny; bola.style.transform = `translate(${x * 2.3}rem, ${-y * 2.3}rem)`; eu.classList.toggle('anda', !!(x || y)); if (Math.abs(x) > .1) eu.dataset.dir = x < 0 ? -1 : 1; diz(); };
   const mede = e => { const r = g.getBoundingClientRect(); let a = (e.clientX - r.left - r.width / 2) / (r.width * .36), b = -(e.clientY - r.top - r.height / 2) / (r.height * .36); const d = Math.hypot(a, b); if (d < .2) a = b = 0; else if (d > 1) { a /= d; b /= d; } poe(a, b); };
