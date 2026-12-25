@@ -77,7 +77,7 @@ function desenha() {
   lista(); ({ sala, podio, menu })[tela]?.();
 }
 function sala() {
-  if (!$('.turma.sala', palco)) palco.innerHTML = window.INICIO_SOLO || `<div class="convite"><h2>Entre na festa!</h2>${qrSvg(url)}<p>Aponte a câmera do celular<br>para este QR Code</p><p class="ou">ou mande o link:</p><div class="envia"><button class="bt ouro" id="copia">Copiar link</button><a class="bt verde" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Entre na nossa Festa de Natal pelo celular: ' + url)}">WhatsApp</a></div></div><div class="turma sala"></div>`;
+  if (!$('.turma.sala', palco)) palco.innerHTML = window.INICIO_SOLO || `<div class="convite"><h2>Entre na festa!</h2>${qrSvg(url)}<p>Aponte a câmera do celular<br>para este QR Code</p><p class="ou">ou mande o link:</p><div class="envia"><button class="bt ouro" id="copia">Copiar link</button><a class="bt verde" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Entre na nossa Festa de Natal pelo celular: ' + url)}">WhatsApp</a></div><div class="patro"><h3>Patrocinadores</h3><img class="kwik" src="logo-kwik.png" alt="KWIK Contabilidade Inteligente"><img class="mrool" src="logo-mrool.webp" alt="MRool Digital"></div></div><div class="turma sala"></div>`;
   const T = $('.turma', palco), L = ids().sort((a, b) => S.j[a].n - S.j[b].n);
   $('.vaziao', palco)?.remove(); if (!L.length) palco.insertAdjacentHTML('beforeend', '<h2 class="vaziao">Quem vai ser o primeiro a chegar?</h2>');
   $$('.pes', T).forEach(e => { if (!S.j[e.dataset.p]) e.remove(); });
